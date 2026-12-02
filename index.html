@@ -52,6 +52,7 @@ nav.steps{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-se
 .step-n{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;border:1.5px solid var(--line);color:var(--muted);background:var(--surface)}
 .step-btn[aria-current="step"] .step-n{border-color:var(--accent);color:var(--accent)}
 .step-n.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step-btn[aria-current="step"] .step-n.done{color:var(--accent-ink)}
 .step-t{font-weight:600;font-size:.95rem}
 .step-s{font-size:.78rem;color:var(--muted)}
 .step-s.bad{color:var(--bad)} .step-s.warn{color:var(--warn)} .step-s.ok{color:var(--accent)}
@@ -200,11 +201,7 @@ details.why p{font-size:.86rem;color:var(--muted);margin-top:6px;max-width:70ch}
     Prüfpilot
   </div>
   <div class="case" id="case"></div>
-  <div class="top-actions">
-    <button class="btn small" data-act="exportFile" title="Für den zweiten Prüfer oder als Sicherung">Prüfungsdatei speichern</button>
-    <label class="btn small file-btn">Prüfungsdatei öffnen<input type="file" id="importFile" accept=".json,application/json"></label>
-    <button class="btn small" data-act="newAudit" id="newBtn">Neue Prüfung</button>
-  </div>
+  <div class="top-actions" id="actions"></div>
 </div></header>
 
 <div class="shell">
@@ -214,6 +211,7 @@ details.why p{font-size:.86rem;color:var(--muted);margin-top:6px;max-width:70ch}
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
 /* ---------- Hilfsfunktionen ---------- */
@@ -243,6 +241,8 @@ function parseMoney(s) {
 }
 const moneyInput = c => (c === null || c === undefined || c === "") ? "" : eurFmt.format(c / 100);
 function parseDate(s) {
+  if (s instanceof Date && !isNaN(s)) return `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}`;
+  if (typeof s === "number" && s > 20000 && s < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.round(s) * 86400000).toISOString().slice(0, 10);
   s = String(s || "").trim();
   let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
   if (m) { let y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; }
@@ -381,11 +381,23 @@ function leer() {
 }
 
 /* ---------- Zustand ---------- */
-const KEY = "pruefpilot.v1";
-let S, step = "vorbereiten";
-try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch (e) { S = null; }
-if (!S || S.v !== 1) S = beispiel();
-try { const st = localStorage.getItem(KEY + ".step"); if (st) step = st; } catch (e) {}
+// Zwei Ansichten: Prüfer (Standard) und Kassierer (Link mit #kassierer). Jede hat ihren eigenen Speicher.
+const ARTIFACT_URL = "https://claude.ai/artifact/DRjEywxttCYKXwKFGNEPKW";
+let KASSIERER = location.hash === "#kassierer";
+let KEY, S, step;
+function loadMode() {
+  KASSIERER = location.hash === "#kassierer";
+  KEY = KASSIERER ? "pruefpilot.kassierer.v1" : "pruefpilot.v1";
+  S = null; step = KASSIERER ? "angaben" : "vorbereiten";
+  try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch (e) { S = null; }
+  if (!S || S.v !== 1) S = KASSIERER ? leer() : beispiel();
+  try { const st = localStorage.getItem(KEY + ".step"); if (st) step = st; } catch (e) {}
+}
+loadMode();
+function kassiererLink() {
+  const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  return (inFrame || !/^https?:$/.test(location.protocol) ? ARTIFACT_URL : location.href.split("#")[0]) + "#kassierer";
+}
 let saveWarned = false;
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -492,12 +504,17 @@ function empfehlungVorschlag() {
 }
 
 /* ---------- Schritte ---------- */
-const STEPS = [
+const STEPS_PRUEFER = [
   ["vorbereiten", "Vorbereiten"], ["importieren", "Importieren"], ["abstimmen", "Abstimmen"], ["stichprobe", "Stichprobe"],
   ["checkliste", "Checkliste"], ["feststellungen", "Feststellungen"], ["bericht", "Bericht"]
 ];
+const STEPS_KASSIERER = [["angaben", "Angaben"], ["importieren", "Daten hochladen"], ["abstimmen", "Selbstcheck"], ["senden", "An Prüfer senden"]];
+const steps = () => KASSIERER ? STEPS_KASSIERER : STEPS_PRUEFER;
+const eyebrow = id => { const l = steps(); return `<span class="eyebrow">${KASSIERER ? "Kassierer · " : ""}Schritt ${l.findIndex(s => s[0] === id) + 1} von ${l.length}</span>`; };
 function stepStatus(id) {
   switch (id) {
+    case "angaben": { const v = S.verein; const ok = !!(v.name && v.jahr && v.kassierer); return [ok ? "Vollständig" : "Bitte ausfüllen", "", ok]; }
+    case "senden": { const v = Object.values(S.unterlagen); const b = v.filter(x => x === "erhalten").length; return [`${b}/${v.length} Unterlagen bereit`, "", !!S.gesendet]; }
     case "vorbereiten": { const v = Object.values(S.unterlagen); const e = v.filter(x => x === "erhalten").length; return [`${e}/${v.length} Unterlagen erhalten`, e === v.length ? "ok" : (v.includes("fehlt") ? "warn" : ""), e === v.length]; }
     case "importieren": { const n = S.bank.buchungen.length + S.kasse.buchungen.length; return S.papier ? ["Papier-Modus", "", S.bank.anfang != null] : [n ? `${n} Buchungen` : "Noch keine Daten", "", n > 0]; }
     case "abstimmen": { const a = abstimmung(); const bad = a.filter(c => c.status === "bad").length; const na = a.filter(c => c.status === "na").length; return [bad ? `${bad} Differenz${bad > 1 ? "en" : ""}` : (na === a.length ? "Daten fehlen" : "Alles stimmt"), bad ? "bad" : (na === a.length ? "" : "ok"), !bad && na < a.length]; }
@@ -508,14 +525,19 @@ function stepStatus(id) {
   }
 }
 function renderNav() {
-  $("#nav").innerHTML = STEPS.map(([id, t], i) => {
+  $("#nav").innerHTML = steps().map(([id, t], i) => {
     const [s, cls, done] = stepStatus(id);
     return `<button class="step-btn" data-act="go" data-step="${id}" ${id === step ? 'aria-current="step"' : ""}>
       <span class="step-n ${done ? "done" : ""}">${done ? ICON.ok : i + 1}</span>
       <span class="step-t">${t}</span><span class="step-s ${cls}">${esc(s)}</span></button>`;
   }).join("") + `<p class="nav-note">Alle Daten bleiben in diesem Browser. Nichts wird an einen Server gesendet.</p>`;
   const v = S.verein;
-  $("#case").innerHTML = v.name ? `<b>${esc(v.name)}</b> · Geschäftsjahr ${esc(v.jahr)}` : "Neue Prüfung";
+  $("#case").innerHTML = (KASSIERER ? '<span class="chip neutral">Kassierer-Ansicht</span> ' : "") + (v.name ? `<b>${esc(v.name)}</b> · Geschäftsjahr ${esc(v.jahr)}` : (KASSIERER ? "Unterlagen für die Kassenprüfung" : "Neue Prüfung"));
+  $("#actions").innerHTML = KASSIERER
+    ? `<button class="btn small" data-act="newAudit" id="newBtn">Alles leeren</button>`
+    : `<button class="btn small" data-act="exportFile" title="Für den zweiten Prüfer oder als Sicherung">Prüfungsdatei speichern</button>
+    <label class="btn small file-btn">Datei öffnen<input type="file" id="importFile" accept=".json,application/json" title="Prüfungsdatei oder Unterlagenpaket des Kassierers"></label>
+    <button class="btn small" data-act="newAudit" id="newBtn">Neue Prüfung</button>`;
 }
 function bannerHtml() {
   return S.beispiel ? `<div class="banner"><span><b>Beispielprüfung:</b> fiktiver Verein mit eingebauten Fehlern zum Ausprobieren.</span><span class="spacer"></span><button class="btn small" data-act="newAudit">Eigene Prüfung beginnen</button></div>` : "";
@@ -530,7 +552,7 @@ const inp = (path, label, opts = {}) => {
 function viewVorbereiten() {
   const v = S.verein;
   const anf = anforderungsText();
-  return `<div class="head"><span class="eyebrow">Schritt 1 von 7</span><h2>Prüfung vorbereiten</h2>
+  return `<div class="head">${eyebrow("vorbereiten")}<h2>Prüfung vorbereiten</h2>
     <p class="lead">Legen Sie den Verein an und fordern Sie die Unterlagen beim Kassierer an. Planen Sie etwa zwei Wochen Vorlauf vor dem Prüfungstermin ein.</p></div>
   ${bannerHtml()}
   <section class="panel"><h3>Verein und Prüfung</h3>
@@ -550,8 +572,10 @@ function viewVorbereiten() {
   </section>
   <section class="panel"><div class="panel-h"><h3>Anforderung an den Kassierer</h3><button class="btn small" data-act="copy" data-src="anfText">Text kopieren</button></div>
     ${inp("verein.frist", "Unterlagen bis", { type: "date" })}
-    <textarea id="anfText" readonly style="min-height:220px">${esc(anf)}</textarea>
-    <p class="hint">In der fertigen App bekommt der Kassierer hier einen Upload-Link. Im Prototyp kopieren Sie den Text in eine E-Mail.</p>
+    <div class="field"><label for="kLink">Link für den Kassierer</label><div class="row"><input type="text" id="kLink" readonly value="${esc(kassiererLink())}" style="flex:1 1 260px"><button class="btn small" data-act="copy" data-src="kLink">Link kopieren</button></div>
+    <span class="hint">Über den Link lädt der Kassierer Kontoumsätze und Kassenbuch hoch, sieht einen Selbstcheck und schickt Ihnen eine Paketdatei zurück. Die Daten bleiben dabei auf seinem Rechner, bis er die Datei selbst verschickt. Auf claude.ai muss die Seite dafür mit ihm geteilt sein.</span></div>
+    <textarea id="anfText" readonly style="min-height:260px">${esc(anf)}</textarea>
+    <p class="hint">Das Paket öffnen Sie oben mit »Datei öffnen« oder im Schritt »Importieren«.</p>
   </section>`;
 }
 function anforderungsText() {
@@ -563,7 +587,10 @@ für die Kassenprüfung des Geschäftsjahres ${v.jahr} ${v.pruefDatum ? "am " + 
 
 ${fehlend.map(([, t]) => "- " + t).join("\n") || "- (alle Unterlagen liegen bereits vor)"}
 
-Kontoauszüge gerne zusätzlich als CSV-Export aus dem Online-Banking (Zeitraum 01.01.–31.12.${v.jahr}).
+Am einfachsten geht es über diesen Link:
+${kassiererLink()}
+
+Dort lädst du die Kontoumsätze (CSV- oder Excel-Export aus dem Online-Banking, 01.01.–31.12.${v.jahr}) und das Kassenbuch hoch, trägst die Zahlen aus dem Kassenbericht ein und siehst gleich, ob alles zusammenpasst. Am Ende speicherst du eine Paketdatei und schickst sie uns per E-Mail. Belege und Papierunterlagen bringst du bitte zum Prüfungstermin mit.
 
 Vielen Dank und viele Grüße
 ${[v.pruefer1, v.pruefer2].filter(Boolean).join(" und ") || "[Kassenprüfer]"}`;
@@ -580,21 +607,23 @@ function buchTable(konto) {
 }
 function viewImportieren() {
   const P = S.papier;
-  return `<div class="head"><span class="eyebrow">Schritt 2 von 7</span><h2>Daten importieren</h2>
-    <p class="lead">Laden Sie die Kontoumsätze als CSV aus dem Online-Banking und das Kassenbuch als CSV. Die Dateien werden nur in diesem Browser gelesen.</p></div>
+  return `<div class="head">${eyebrow("importieren")}<h2>${KASSIERER ? "Daten hochladen" : "Daten importieren"}</h2>
+    <p class="lead">${KASSIERER ? "Laden Sie die Kontoumsätze aus dem Online-Banking und das Kassenbuch hoch, als CSV- oder Excel-Datei." : "Laden Sie die Kontoumsätze aus dem Online-Banking und das Kassenbuch als CSV- oder Excel-Datei."} Die Dateien werden nur in diesem Browser gelesen.</p></div>
+  ${KASSIERER ? "" : `<section class="panel"><div class="panel-h"><h3>Unterlagenpaket des Kassierers</h3><label class="btn small file-btn">Paket öffnen<input type="file" accept=".json,application/json" data-paket="1"></label></div>
+    <p class="hint">Hat der Kassierer seine Daten über den Kassierer-Link geschickt, übernehmen Sie hier alles auf einmal: Buchungen, Bestände, Vorjahr und Kassenbericht.</p></section>`}
   ${bannerHtml()}
   <section class="panel"><div class="row"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="papier" data-act="togglePapier" ${P ? "checked" : ""}> <span><b>Papier-Modus:</b> Der Verein hat keine digitalen Daten. Ich tippe nur Anfangs- und Endbestände ein.</span></label></div></section>
   ${P ? "" : `
   <section class="panel"><div class="panel-h"><h3>Bankkonto</h3><div class="row">
-      <label class="btn small file-btn">CSV-Datei wählen<input type="file" accept=".csv,text/csv,.txt" data-import="bank"></label>
+      <label class="btn small file-btn">CSV/Excel wählen<input type="file" accept="${ACCEPT}" data-import="bank"></label>
       <button class="btn small" data-act="copy" data-src="csvSample">Beispiel-CSV kopieren</button></div></div>
-    <p class="hint">${S.bank.quelle ? "Quelle: " + esc(S.bank.quelle) + " · " : ""}${S.bank.buchungen.length} Buchungen. Erkannt werden Spalten wie Buchungstag, Betrag, Verwendungszweck und Begünstigter (Sparkasse, Volksbank, DKB, ING u. a.).</p>
+    <p class="hint">${S.bank.quelle ? "Quelle: " + esc(S.bank.quelle) + " · " : ""}${S.bank.buchungen.length} Buchungen. Erkannt werden Spalten wie Buchungstag, Betrag, Verwendungszweck und Begünstigter (Sparkasse, Volksbank, DKB, ING u. a.), in CSV- und Excel-Dateien.</p>
     <textarea id="csvSample" readonly hidden>${esc(beispielCsv())}</textarea>
     ${buchTable("bank")}
   </section>
   <section class="panel"><div class="panel-h"><h3>Barkasse (Kassenbuch)</h3>
-      <label class="btn small file-btn">CSV-Datei wählen<input type="file" accept=".csv,text/csv,.txt" data-import="kasse"></label></div>
-    <p class="hint">${S.kasse.buchungen.length} Einträge. Spalten: Datum, Text, Betrag (oder Einnahme/Ausgabe getrennt).</p>
+      <label class="btn small file-btn">CSV/Excel wählen<input type="file" accept="${ACCEPT}" data-import="kasse"></label></div>
+    <p class="hint">${S.kasse.buchungen.length} Einträge. Spalten: Datum, Text, Betrag (oder Einnahme/Ausgabe getrennt). Excel-Kassenbücher: Prüfpilot sucht die Überschriftenzeile auf allen Tabellenblättern.</p>
     ${buchTable("kasse")}
   </section>`}
   <section class="panel"><h3>Bestände laut Unterlagen</h3>
@@ -610,6 +639,7 @@ function viewImportieren() {
     <p class="hint">Ausgaben als positive Zahl eintragen. Umbuchungen zwischen Bank und Kasse zählen nicht als Einnahme oder Ausgabe.</p>
   </section>`;
 }
+const ACCEPT = ".csv,text/csv,.txt,.xlsx,.xls,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel";
 function beispielCsv() {
   return `Buchungstag;Valutadatum;Beguenstigter/Zahlungspflichtiger;Verwendungszweck;Betrag;Waehrung
 15.01.2025;15.01.2025;Mitglieder (Sammellastschrift);Mitgliedsbeiträge Q1 2025;4.860,00;EUR
@@ -620,8 +650,8 @@ function beispielCsv() {
 function viewAbstimmen() {
   const A = abstimmung(), I = ist();
   const bad = A.filter(c => c.status === "bad");
-  return `<div class="head"><span class="eyebrow">Schritt 3 von 7</span><h2>Automatische Abstimmung</h2>
-    <p class="lead">Prüfpilot gleicht Bestände, Buchungen und Kassenbericht ab. Jede Differenz müssen Sie mit dem Kassierer klären oder als Feststellung aufnehmen.</p></div>
+  return `<div class="head">${eyebrow("abstimmen")}<h2>${KASSIERER ? "Selbstcheck vor der Übergabe" : "Automatische Abstimmung"}</h2>
+    <p class="lead">${KASSIERER ? "Prüfen Sie selbst, bevor die Prüfer es tun. Jede Differenz, die Sie jetzt klären, spart Diskussionen in der Mitgliederversammlung." : "Prüfpilot gleicht Bestände, Buchungen und Kassenbericht ab. Jede Differenz müssen Sie mit dem Kassierer klären oder als Feststellung aufnehmen."}</p></div>
   ${bannerHtml()}
   <div class="kpis">
     <div class="kpi"><div class="k">Einnahmen (ohne Umbuchungen)</div><div class="v">${eur(I.ein)}</div></div>
@@ -634,14 +664,14 @@ function viewAbstimmen() {
     <div><h3>${esc(c.titel)}</h3><p class="hint">${esc(c.erkl)}</p>
       <div class="calc">${c.rows.map(([l, v]) => `<span>${esc(l)}</span><span>${v == null ? "–" : eur(v)}</span>`).join("")}</div></div>
     <div class="check-side">${c.status === "ok" ? '<span class="chip ok">stimmt</span>' : c.status === "na" ? '<span class="chip neutral">Daten fehlen</span>' :
-      `<span class="chip bad">Differenz</span><span class="diff neg">${eur(c.diff)}</span><button class="btn small" data-act="fsFromCheck" data-id="${c.id}">Als Feststellung</button>`}</div>
+      `<span class="chip bad">Differenz</span><span class="diff neg">${eur(c.diff)}</span>${KASSIERER ? "" : `<button class="btn small" data-act="fsFromCheck" data-id="${c.id}">Als Feststellung</button>`}`}</div>
   </div>`).join("")}</section>`;
 }
 
 function viewStichprobe() {
   const sp = stichprobeVorschlag();
   const n = alleBuchungen().filter(x => !x.umbuchung).length;
-  return `<div class="head"><span class="eyebrow">Schritt 4 von 7</span><h2>Stichprobe</h2>
+  return `<div class="head">${eyebrow("stichprobe")}<h2>Stichprobe</h2>
     <p class="lead">Niemand muss jeden Beleg ansehen. Prüfpilot wählt die risikoreichen Buchungen aus und ergänzt eine Zufallsauswahl. Legen Sie sich zu jeder Buchung den Beleg vor.</p></div>
   ${bannerHtml()}
   <section class="panel"><h3>Auswahlregeln</h3>
@@ -666,7 +696,7 @@ function viewStichprobe() {
 }
 
 function viewCheckliste() {
-  return `<div class="head"><span class="eyebrow">Schritt 5 von 7</span><h2>Geführte Checkliste</h2>
+  return `<div class="head">${eyebrow("checkliste")}<h2>Geführte Checkliste</h2>
     <p class="lead">Beantworten Sie jede Frage. Unter »Warum?« steht, worauf es ankommt. Bei »Nein« legen Sie eine Feststellung an.</p></div>
   ${bannerHtml()}
   ${CHECKLISTE.map(g => `<section class="panel"><h3>${esc(g.g)}</h3><div>${g.qs.map(([k, q, why]) => {
@@ -680,7 +710,7 @@ function viewCheckliste() {
 }
 
 function viewFeststellungen() {
-  return `<div class="head"><span class="eyebrow">Schritt 6 von 7</span><h2>Feststellungen</h2>
+  return `<div class="head">${eyebrow("feststellungen")}<h2>Feststellungen</h2>
     <p class="lead">Halten Sie jeden Mangel fest: was Sie gefunden haben, wie schwer er wiegt und was der Verein ändern soll. Ein Foto des Belegs hilft bei der Nachfrage.</p></div>
   ${bannerHtml()}
   <div class="row"><button class="btn primary" data-act="fsAdd">Feststellung hinzufügen</button></div>
@@ -728,7 +758,7 @@ function berichtDaten() {
 }
 function viewBericht() {
   const D = berichtDaten(), v = D.v, vorschlag = empfehlungVorschlag();
-  return `<div class="head"><span class="eyebrow">Schritt 7 von 7</span><h2>Prüfbericht</h2>
+  return `<div class="head">${eyebrow("bericht")}<h2>Prüfbericht</h2>
     <p class="lead">Wählen Sie Ihre Empfehlung. Der Bericht wird aus allen Schritten zusammengestellt und kann als PDF gespeichert und von beiden Prüfern unterschrieben werden.</p></div>
   ${bannerHtml()}
   <section class="panel"><div class="panel-h"><h3>Ihre Empfehlung an die Mitgliederversammlung</h3><span class="hint">Vorschlag von Prüfpilot: ${EMPF[vorschlag][0]}</span></div>
@@ -752,11 +782,69 @@ function viewBericht() {
   </article>`;
 }
 
-const VIEWS = { vorbereiten: viewVorbereiten, importieren: viewImportieren, abstimmen: viewAbstimmen, stichprobe: viewStichprobe, checkliste: viewCheckliste, feststellungen: viewFeststellungen, bericht: viewBericht };
+function viewAngaben() {
+  return `<div class="head">${eyebrow("angaben")}<h2>Unterlagen für die Kassenprüfung</h2>
+    <p class="lead">Ihre Kassenprüfer haben Sie gebeten, die Daten für die Prüfung bereitzustellen. In vier Schritten laden Sie Kontoumsätze und Kassenbuch hoch, prüfen selbst, ob alles zusammenpasst, und schicken den Prüfern eine Datei.</p></div>
+  <section class="panel"><h3>Verein</h3>
+    <div class="grid2">${inp("verein.name", "Name des Vereins")}${inp("verein.jahr", "Geschäftsjahr")}</div>
+    <div class="grid2">${inp("verein.kassierer", "Ihr Name (Kassierer/in)")}${inp("verein.stichtag", "Stichtag", { type: "date" })}</div>
+  </section>
+  <section class="panel"><h3>So funktioniert es</h3><ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+    <li>Kontoumsätze aus dem Online-Banking als CSV oder Excel exportieren und hochladen, ebenso das Kassenbuch.</li>
+    <li>Bestände, Vorjahreszahlen und die Summen aus Ihrem Kassenbericht eintragen.</li>
+    <li>Im Selbstcheck sehen, ob alles zusammenpasst, und Differenzen vorab klären.</li>
+    <li>Eine Paketdatei speichern und per E-Mail an die Prüfer schicken.</li></ol>
+    <p class="hint">Alles bleibt auf Ihrem Rechner. Erst die Datei, die Sie selbst verschicken, verlässt ihn.</p></section>`;
+}
+function viewSenden() {
+  const v = S.verein;
+  const mail = `Hallo ${[S.verein.pruefer1, S.verein.pruefer2].filter(Boolean).join(" und ") || "zusammen"},
+
+anbei das Unterlagenpaket für die Kassenprüfung ${v.jahr} (${paketName()}). Ihr könnt es in Prüfpilot über »Datei öffnen« laden.
+${S.hinweise ? "\nHinweise:\n" + S.hinweise + "\n" : ""}
+Viele Grüße
+${v.kassierer || ""}`;
+  return `<div class="head">${eyebrow("senden")}<h2>An die Prüfer senden</h2>
+    <p class="lead">Geben Sie an, welche Papierunterlagen Sie zum Termin mitbringen. Speichern Sie dann das Paket und hängen Sie es an eine E-Mail an die Prüfer.</p></div>
+  <section class="panel"><h3>Unterlagen zum Prüfungstermin</h3>
+    <div class="doc-list">${UNTERLAGEN.map(([k, t]) => {
+      const st = S.unterlagen[k] || "offen";
+      return `<div class="doc-item"><span class="t">${esc(t)}</span><span class="seg" role="group" aria-label="Status ${esc(t)}">
+        ${[["offen", "Noch offen", "s-open"], ["erhalten", "Bereit", "s-ok"], ["fehlt", "Gibt es nicht", "s-na"]].map(([val, l, c]) => `<button class="${c}" aria-pressed="${st === val}" data-act="setUnterlage" data-k="${k}" data-v="${val}">${l}</button>`).join("")}
+      </span></div>`;
+    }).join("")}</div>
+    <div class="field"><label for="f-hinweise">Hinweise für die Prüfer (optional)</label><textarea id="f-hinweise" data-bind="hinweise" placeholder="z. B. Differenz in der Kasse: 30 € Wechselgeld Sommerfest nicht gebucht">${esc(S.hinweise || "")}</textarea></div>
+  </section>
+  <section class="panel"><h3>Paket speichern</h3>
+    <p>${S.bank.buchungen.length} Bankbuchungen, ${S.kasse.buchungen.length} Kasseneinträge, Bestände und Kassenbericht.</p>
+    <div class="row"><button class="btn primary" data-act="paketSave">Paket speichern</button><button class="btn" data-act="copy" data-src="mailText">E-Mail-Text kopieren</button></div>
+    <textarea id="mailText" readonly style="min-height:170px">${esc(mail)}</textarea>
+  </section>`;
+}
+function paketName() { return `Unterlagenpaket-${slug(S.verein.name)}-${S.verein.jahr}.json`; }
+function paketDaten() {
+  return { typ: "pruefpilot-unterlagen", v: 1, erstellt: new Date().toISOString(), verein: { name: S.verein.name, jahr: S.verein.jahr, stichtag: S.verein.stichtag, kassierer: S.verein.kassierer },
+    papier: S.papier, bank: S.bank, kasse: S.kasse, vorjahr: S.vorjahr, bericht: S.bericht, unterlagen: S.unterlagen, hinweise: S.hinweise || "" };
+}
+function paketUebernehmen(P) {
+  if (S.beispiel) S = leer();
+  for (const k of ["name", "jahr", "stichtag", "kassierer"]) if (P.verein?.[k]) S.verein[k] = P.verein[k];
+  S.papier = !!P.papier;
+  for (const k of ["bank", "kasse", "vorjahr", "bericht"]) if (P[k]) S[k] = P[k];
+  const hatDaten = { kontoauszuege: P.bank?.buchungen?.length || P.papier, kassenbuch: P.kasse?.buchungen?.length || P.papier, kassenbericht: P.bericht?.einnahmen != null, vorjahr: P.vorjahr?.bank != null };
+  for (const [k] of UNTERLAGEN) {
+    if (hatDaten[k]) S.unterlagen[k] = "erhalten";
+    else if (P.unterlagen?.[k] === "fehlt" && S.unterlagen[k] !== "erhalten") S.unterlagen[k] = "fehlt";
+  }
+  if (P.hinweise) S.kassiererHinweise = P.hinweise;
+  S.stichprobe = {};
+}
+const VIEWS = { angaben: viewAngaben, senden: viewSenden, vorbereiten: viewVorbereiten, importieren: viewImportieren, abstimmen: viewAbstimmen, stichprobe: viewStichprobe, checkliste: viewCheckliste, feststellungen: viewFeststellungen, bericht: viewBericht };
 function renderMain() {
-  if (!VIEWS[step]) step = "vorbereiten";
-  const i = STEPS.findIndex(s => s[0] === step);
-  const prev = STEPS[i - 1], next = STEPS[i + 1];
+  const L = steps();
+  if (!L.some(s => s[0] === step)) step = L[0][0];
+  const i = L.findIndex(s => s[0] === step);
+  const prev = L[i - 1], next = L[i + 1];
   $("#main").innerHTML = VIEWS[step]() + `<div class="row" style="margin-top:8px">
     ${prev ? `<button class="btn" data-act="go" data-step="${prev[0]}">← ${prev[1]}</button>` : ""}<span class="spacer"></span>
     ${next ? `<button class="btn primary" data-act="go" data-step="${next[0]}">Weiter: ${next[1]} →</button>` : ""}</div>`;
@@ -780,9 +868,14 @@ function parseCsv(text) {
   if (cur || row.length) { row.push(cur); rows.push(row); }
   return rows.filter(r => r.some(c => c.trim()));
 }
-function importBuchungen(text, konto) {
-  const rows = parseCsv(text);
-  const find = (h, re) => h.findIndex(c => re.test(c.trim().toLowerCase()));
+function excelRows(buf) {
+  if (!window.XLSX) throw new Error("Der Excel-Baustein konnte nicht geladen werden. Speichern Sie die Datei als CSV.");
+  const wb = XLSX.read(buf, { type: "array" });
+  const sheets = wb.SheetNames.map(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" }));
+  return sheets.map(rows => rows.filter(r => r.some(c => String(c).trim())));
+}
+function importBuchungen(rows) {
+  const find = (h, re) => h.findIndex(c => re.test(String(c).trim().toLowerCase()));
   let hi = -1, map = null;
   for (let i = 0; i < Math.min(rows.length, 25); i++) {
     const h = rows[i];
@@ -800,11 +893,12 @@ function importBuchungen(text, konto) {
   if (!map) throw new Error("Keine Spalten für Datum und Betrag gefunden. Die erste Zeile sollte Überschriften wie »Buchungstag« und »Betrag« enthalten.");
   const out = [];
   for (const r of rows.slice(hi + 1)) {
+    if (map.a >= 0 && r[map.a] === "") continue;
     let betrag = map.a >= 0 ? parseMoney(r[map.a]) : (parseMoney(r[map.haben]) || 0) - Math.abs(parseMoney(r[map.soll]) || 0);
     const datum = parseDate(r[map.d]);
     if (betrag == null || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) continue;
-    const text = map.t >= 0 ? (r[map.t] || "").trim() : "";
-    const name = map.n >= 0 ? (r[map.n] || "").trim() : "";
+    const text = map.t >= 0 ? String(r[map.t] ?? "").trim() : "";
+    const name = map.n >= 0 ? String(r[map.n] ?? "").trim() : "";
     out.push({ id: uid(), datum, name, text, betrag, umbuchung: /barabhebung|bareinzahlung|einzahlung kasse|abhebung (vom|von) (vereins)?konto|umbuchung/i.test(text + " " + name) });
   }
   if (!out.length) throw new Error("Die Datei enthält keine lesbaren Buchungen.");
@@ -935,11 +1029,12 @@ const ACTIONS = {
     await saveFile(`Kassenpruefbericht-${slug(S.verein.name)}-${S.verein.jahr}.pdf`, doc.output("arraybuffer"));
   },
   copyBericht() { copyText(berichtText()); },
+  async paketSave() { S.gesendet = true; save(); renderNav(); await saveFile(paketName(), JSON.stringify(paketDaten(), null, 1)); },
   exportFile() { saveFile(`Pruefpilot-${slug(S.verein.name)}-${S.verein.jahr}.json`, JSON.stringify(S, null, 1)); },
   newAudit(el) {
-    if (!newArmed) { newArmed = true; const b = $("#newBtn"); b.textContent = "Wirklich leeren?"; b.classList.add("danger"); setTimeout(() => { newArmed = false; b.textContent = "Neue Prüfung"; b.classList.remove("danger"); }, 4000); if (el.id !== "newBtn") toast("Zum Bestätigen oben auf »Wirklich leeren?« klicken."); return; }
-    newArmed = false; $("#newBtn").textContent = "Neue Prüfung"; $("#newBtn").classList.remove("danger");
-    S = leer(); step = "vorbereiten"; save(); render(); toast("Neue, leere Prüfung angelegt");
+    if (!newArmed) { newArmed = true; const b = $("#newBtn"); const label = b.textContent; b.textContent = "Wirklich leeren?"; b.classList.add("danger"); setTimeout(() => { newArmed = false; b.textContent = label; b.classList.remove("danger"); }, 4000); if (el.id !== "newBtn") toast("Zum Bestätigen oben auf »Wirklich leeren?« klicken."); return; }
+    newArmed = false;
+    S = leer(); step = steps()[0][0]; save(); render(); toast(KASSIERER ? "Alle Angaben gelöscht" : "Neue, leere Prüfung angelegt");
   }
 };
 document.addEventListener("click", e => {
@@ -962,9 +1057,17 @@ document.addEventListener("change", async e => {
   if (el.dataset.import && el.files[0]) {
     const konto = el.dataset.import, file = el.files[0];
     try {
-      let text = await file.text();
-      if (text.includes("\uFFFD")) { const buf = await file.arrayBuffer(); text = new TextDecoder("windows-1252").decode(buf); }
-      const list = importBuchungen(text, konto);
+      let list;
+      if (/\.(xlsx|xlsm|xls|ods)$/i.test(file.name)) {
+        const tables = excelRows(new Uint8Array(await file.arrayBuffer()));
+        let lastErr;
+        for (const rows of tables) { try { list = importBuchungen(rows); break; } catch (e) { lastErr = e; } }
+        if (!list) throw lastErr || new Error("Die Datei enthält keine lesbaren Buchungen.");
+      } else {
+        let text = await file.text();
+        if (text.includes("\uFFFD")) { const buf = await file.arrayBuffer(); text = new TextDecoder("windows-1252").decode(buf); }
+        list = importBuchungen(parseCsv(text));
+      }
       S[konto].buchungen = list; S[konto].quelle = file.name;
       save(); render(); toast(`${list.length} Buchungen aus ${file.name} übernommen`);
     } catch (err) { toast(err.message || "Die Datei konnte nicht gelesen werden."); }
@@ -978,12 +1081,17 @@ document.addEventListener("change", async e => {
     } catch (err) { toast("Das Foto konnte nicht gelesen werden."); }
     return;
   }
-  if (el.id === "importFile" && el.files[0]) {
+  if ((el.id === "importFile" || el.dataset.paket) && el.files[0]) {
     try {
       const data = JSON.parse(await el.files[0].text());
-      if (data.v !== 1 || !data.verein) throw new Error();
-      S = data; step = "vorbereiten"; save(); render(); toast("Prüfungsdatei geöffnet");
-    } catch (err) { toast("Das ist keine gültige Prüfpilot-Datei."); }
+      if (data.typ === "pruefpilot-unterlagen" && data.v === 1) {
+        paketUebernehmen(data); step = "abstimmen"; save(); render();
+        toast(`Unterlagenpaket von ${data.verein?.kassierer || "Kassierer"} übernommen`);
+      } else {
+        if (data.v !== 1 || !data.verein || el.dataset.paket) throw new Error();
+        S = data; step = "vorbereiten"; save(); render(); toast("Prüfungsdatei geöffnet");
+      }
+    } catch (err) { toast(el.dataset.paket ? "Das ist kein Unterlagenpaket aus Prüfpilot." : "Das ist keine gültige Prüfpilot-Datei."); }
     el.value = "";
   }
 });
@@ -998,5 +1106,6 @@ function shrinkImage(file) {
     r.onerror = rej; r.readAsDataURL(file);
   });
 }
+window.addEventListener("hashchange", () => { if ((location.hash === "#kassierer") !== KASSIERER) { loadMode(); render(); window.scrollTo(0, 0); } });
 render();
 </script>
