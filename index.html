@@ -889,7 +889,14 @@ let downloadsP = null;
 function getDownloads() { if (!downloadsP) downloadsP = (window.claude?.use ? window.claude.use("downloads") : Promise.resolve(null)).catch(() => null); return downloadsP; }
 async function saveFile(filename, data) {
   const dl = await getDownloads();
-  if (!dl) { toast("Speichern ist in dieser Ansicht nicht verfügbar. Öffnen Sie die Seite auf claude.ai im Browser."); return; }
+  if (!dl) {
+    // Außerhalb von claude.ai: normaler Browser-Download
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data]));
+    a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return;
+  }
   try { await dl.save({ filename, data }); toast("Datei gespeichert"); }
   catch (e) { if (e?.code === "declined") return; toast(e?.code === "rate_limited" ? "Bitte einen Moment warten und erneut versuchen." : "Die Datei konnte nicht gespeichert werden."); }
 }

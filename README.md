@@ -20,7 +20,7 @@ Local-first: Alle Daten werden nur im Browser verarbeitet und im `localStorage` 
 
 Eine einzelne Datei ohne Build-Schritt: `index.html` im Browser öffnen oder lokal ausliefern, z. B. mit `npx serve .`.
 
-Hinweis: Speichern von PDF und Prüfungsdatei nutzt im Prototyp die Download-Funktion von claude.ai-Artifacts (`window.claude.use("downloads")`). Außerhalb davon muss sie durch einen normalen Browser-Download ersetzt werden.
+Speichern von PDF und Prüfungsdatei nutzt auf claude.ai die Download-Funktion von Artifacts, sonst einen normalen Browser-Download.
 
 ## Status
 
