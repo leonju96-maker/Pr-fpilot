@@ -1,0 +1,995 @@
+<title>Prüfpilot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Prüfer-Arbeitsplatz. Links die 7 Prüfschritte als Leiste (mobil oben als Band), rechts der aktive Schritt. Grüner Prüfhaken als Leitmotiv. */
+:root{
+  --paper:#f3f5f4; --surface:#ffffff; --surface-2:#eef2f0; --ink:#17201c; --muted:#5b6962; --line:#d6ded9;
+  --accent:#0b7346; --accent-ink:#ffffff; --accent-soft:#dff0e6;
+  --warn:#9a4a06; --warn-soft:#fbeedd; --bad:#a8251d; --bad-soft:#f9e3e1;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0e1311; --surface:#151c19; --surface-2:#1b2420; --ink:#e3ebe6; --muted:#93a29a; --line:#2a3631;
+  --accent:#45c488; --accent-ink:#06140d; --accent-soft:#15352a;
+  --warn:#eaa15a; --warn-soft:#3a2914; --bad:#f2847c; --bad-soft:#3e1b19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0e1311; --surface:#151c19; --surface-2:#1b2420; --ink:#e3ebe6; --muted:#93a29a; --line:#2a3631;
+  --accent:#45c488; --accent-ink:#06140d; --accent-soft:#15352a;
+  --warn:#eaa15a; --warn-soft:#3a2914; --bad:#f2847c; --bad-soft:#3e1b19; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--body);font-size:15px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h2{font-size:1.6rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Kopf */
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--surface)}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.15rem}
+.brand svg{flex:none}
+.case{color:var(--muted);font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 180px}
+.case b{color:var(--ink);font-weight:600}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Grundgerüst */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.steps{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start;display:flex;flex-direction:column;gap:2px}
+.step-btn{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;align-items:center;text-align:left;background:none;border:0;border-radius:var(--r);padding:9px 10px;cursor:pointer}
+.step-btn:hover{background:var(--surface-2)}
+.step-btn[aria-current="step"]{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.step-n{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;border:1.5px solid var(--line);color:var(--muted);background:var(--surface)}
+.step-btn[aria-current="step"] .step-n{border-color:var(--accent);color:var(--accent)}
+.step-n.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step-t{font-weight:600;font-size:.95rem}
+.step-s{font-size:.78rem;color:var(--muted)}
+.step-s.bad{color:var(--bad)} .step-s.warn{color:var(--warn)} .step-s.ok{color:var(--accent)}
+.nav-note{margin-top:18px;font-size:.78rem;color:var(--muted);padding:0 10px}
+
+main{min-width:0;display:flex;flex-direction:column;gap:22px}
+.head{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);max-width:68ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.lbl{font-size:.8rem;color:var(--muted);font-weight:500}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+textarea{min-height:76px;resize:vertical}
+input.money{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.hint{font-size:.82rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;font-size:.9rem;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:4px 9px;font-size:.82rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:.76rem;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.neutral{background:var(--surface-2);color:var(--muted)}
+
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:10px 14px;font-size:.88rem}
+.banner b{font-weight:600}
+
+/* Tabellen */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td.amt{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--bad)}
+.max-h{max-height:380px;overflow:auto}
+
+/* Unterlagen & Checkliste */
+.doc-list{display:flex;flex-direction:column}
+.doc-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.doc-item:last-child{border-bottom:0}
+.doc-item .t{flex:1 1 220px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 10px;font-size:.82rem;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"].s-ok{background:var(--accent);color:var(--accent-ink)}
+.seg button[aria-pressed="true"].s-bad{background:var(--bad);color:#fff}
+.seg button[aria-pressed="true"].s-na{background:var(--muted);color:var(--surface)}
+.seg button[aria-pressed="true"].s-open{background:var(--surface-2);font-weight:600}
+
+/* Abstimmung */
+.check-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.check-row:last-child{border-bottom:0}
+.tick{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.tick.ok{background:var(--accent-soft);color:var(--accent)}
+.tick.bad{background:var(--bad-soft);color:var(--bad)}
+.tick.na{background:var(--surface-2);color:var(--muted)}
+.calc{display:grid;grid-template-columns:auto auto;gap:0 14px;font-family:var(--mono);font-size:.82rem;font-variant-numeric:tabular-nums;margin-top:6px;justify-content:start}
+.calc span:nth-child(even){text-align:right}
+.check-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.diff{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.kpi .v{font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums;font-weight:500}
+.kpi .k{font-size:.78rem;color:var(--muted)}
+
+/* Stichprobe */
+.reasons{display:flex;flex-wrap:wrap;gap:4px}
+.sp-card{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.sp-card.mangel{border-color:var(--bad)}
+.sp-card.ok{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.sp-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.sp-top .who{font-weight:600;flex:1 1 200px;min-width:0}
+.sp-list{display:flex;flex-direction:column;gap:10px}
+
+/* Checkliste */
+.q{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.q:last-child{border-bottom:0}
+.q-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start}
+.q-top .qt{flex:1 1 300px;min-width:0;font-weight:500}
+details.why summary{cursor:pointer;color:var(--accent);font-size:.84rem;width:max-content}
+details.why p{font-size:.86rem;color:var(--muted);margin-top:6px;max-width:70ch}
+
+/* Feststellungen */
+.fs{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.fs-photo{max-width:220px;border-radius:6px;border:1px solid var(--line)}
+
+/* Bericht */
+.paper{background:#fff;color:#1a1a1a;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.08);padding:clamp(20px,5vw,48px);max-width:760px;font-size:.92rem;line-height:1.6;display:flex;flex-direction:column;gap:16px;min-width:0}
+.paper h1{font-family:var(--display);font-size:1.45rem}
+.paper h4{font-family:var(--display);font-size:1rem;margin:4px 0 0}
+.paper table{font-size:.84rem}
+.paper th{background:#f1f3f2;color:#555}
+.paper td,.paper th{border-color:#ddd}
+.paper .meta{color:#555;font-size:.86rem}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.sig div{border-top:1px solid #333;padding-top:4px;font-size:.8rem;color:#555}
+.rec-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rec{border:1.5px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:4px}
+.rec[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rec .d{font-size:.8rem;color:var(--muted)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:.9rem;z-index:50;max-width:calc(100% - 32px)}
+.empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:12px}
+  nav.steps{position:static;flex-direction:row;overflow-x:auto;gap:4px;scroll-snap-type:x proximity;padding-bottom:4px}
+  .step-btn{flex:none;scroll-snap-align:start;grid-template-columns:24px auto}
+  .step-n{width:24px;height:24px}
+  .step-s{display:none}
+  .nav-note{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rec-opts{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  .check-row{grid-template-columns:30px minmax(0,1fr)}
+  .check-side{grid-column:2;align-items:flex-start}
+  .case{flex-basis:100%;order:3}
+  .sig{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/><path d="M7 13.5l4 4 8-9" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Prüfpilot
+  </div>
+  <div class="case" id="case"></div>
+  <div class="top-actions">
+    <button class="btn small" data-act="exportFile" title="Für den zweiten Prüfer oder als Sicherung">Prüfungsdatei speichern</button>
+    <label class="btn small file-btn">Prüfungsdatei öffnen<input type="file" id="importFile" accept=".json,application/json"></label>
+    <button class="btn small" data-act="newAudit" id="newBtn">Neue Prüfung</button>
+  </div>
+</div></header>
+
+<div class="shell">
+  <nav class="steps" id="nav" aria-label="Prüfschritte"></nav>
+  <main id="main"><p class="empty">Prüfpilot wird geladen …</p></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+/* ---------- Hilfsfunktionen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eurFmt = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur = c => eurFmt.format((c || 0) / 100) + " €";
+const eurPdf = c => eurFmt.format((c || 0) / 100) + " EUR";
+const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const dDE = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return d && m && y ? `${d}.${m}.${y}` : iso; };
+const todayISO = () => new Date().toISOString().slice(0, 10);
+function parseMoney(s) {
+  if (typeof s === "number") return Math.round(s * 100);
+  let t = String(s ?? "").replace(/[€\s]|EUR/gi, "").trim();
+  if (!t) return null;
+  let neg = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+  if (t.endsWith("-")) { neg = true; t = t.slice(0, -1); }
+  const lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");
+  if (lc > ld) t = t.replace(/\./g, "").replace(",", ".");
+  else if (ld > lc && lc >= 0) t = t.replace(/,/g, "");
+  else if (ld >= 0 && lc < 0 && /\.\d{3}$/.test(t) && !/\.\d{1,2}$/.test(t)) t = t.replace(/\./g, "");
+  const n = parseFloat(t);
+  if (isNaN(n)) return null;
+  return Math.round(n * 100) * (neg ? -1 : 1);
+}
+const moneyInput = c => (c === null || c === undefined || c === "") ? "" : eurFmt.format(c / 100);
+function parseDate(s) {
+  s = String(s || "").trim();
+  let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+  if (m) { let y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return s;
+}
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ICON = {
+  ok: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  na: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- Fachliche Stammdaten ---------- */
+const UNTERLAGEN = [
+  ["kontoauszuege", "Kontoauszüge aller Vereinskonten (lückenlos, 1.1.–31.12.)"],
+  ["kassenbuch", "Kassenbuch der Barkasse"],
+  ["belege", "Belege zu allen Einnahmen und Ausgaben (Rechnungen, Quittungen)"],
+  ["kassenbericht", "Kassenbericht / Jahresabschluss des Kassierers"],
+  ["vorjahr", "Prüfbericht und Kassenbericht des Vorjahres"],
+  ["satzung", "Aktuelle Satzung (Vereinszweck, Regeln zur Kassenprüfung)"],
+  ["protokolle", "Vorstandsprotokolle mit Ausgabebeschlüssen"],
+  ["spenden", "Durchschriften der Zuwendungsbestätigungen (Spendenquittungen)"],
+  ["vertraege", "Verträge mit Übungsleitern, Miet- und Versicherungsverträge"]
+];
+const CHECKLISTE = [
+  { g: "Vollständigkeit", qs: [
+    ["v1", "Liegen die Kontoauszüge lückenlos für das ganze Jahr vor?", "Fehlt ein Auszug, kann eine Buchung unbemerkt bleiben. Prüfen Sie die fortlaufenden Auszugsnummern und dass der Endbestand eines Auszugs der Anfangsbestand des nächsten ist."],
+    ["v2", "Sind alle Konten des Vereins bekannt und erfasst (auch Sparbuch, PayPal, Abteilungskassen)?", "Fragen Sie den Kassierer ausdrücklich nach weiteren Konten. Abteilungskassen gehören zum Verein und müssen mitgeprüft werden."],
+    ["v3", "Gibt es zu jeder Buchung einen Beleg?", "Grundsatz: keine Buchung ohne Beleg. Bei Barausgaben genügt eine Quittung mit Datum, Betrag, Zweck und Unterschrift."]
+  ]},
+  { g: "Belege: sachlich und zeitlich richtig", qs: [
+    ["b1", "Passen Betrag, Datum und Empfänger der Belege zu den Buchungen?", "Vergleichen Sie bei der Stichprobe Beleg und Kontoauszug Zeile für Zeile. Achten Sie auf nachträglich veränderte Belege."],
+    ["b2", "Gehören die Ausgaben in das geprüfte Geschäftsjahr?", "Eine Rechnung vom Dezember des Vorjahres darf nicht das neue Jahr belasten, ohne dass das erkennbar ist."],
+    ["b3", "Sind Belege vom Kassierer und einem weiteren Vorstandsmitglied abgezeichnet (falls in der Satzung oder Finanzordnung gefordert)?", "Das Vier-Augen-Prinzip schützt den Kassierer und den Verein. Wenn Ihre Satzung es nicht verlangt, wählen Sie »n. a.«."]
+  ]},
+  { g: "Mittelverwendung", qs: [
+    ["m1", "Wurden die Mittel für die Zwecke laut Satzung verwendet?", "Gemeinnützige Vereine dürfen ihr Geld nur für satzungsmäßige Zwecke ausgeben. Auffällig sind z. B. Geschenke an Mitglieder oder private Ausgaben."],
+    ["m2", "Sind größere Ausgaben durch einen Vorstandsbeschluss gedeckt?", "Prüfen Sie für die größten Ausgaben, ob es einen Beschluss im Protokoll gibt und ob die Wertgrenzen der Satzung eingehalten sind."],
+    ["m3", "Sind Zahlungen an Vorstandsmitglieder begründet und belegt?", "Auslagenerstattungen und Aufwandsentschädigungen an Vorstände brauchen einen Beleg und eine Grundlage (Beschluss, Satzung, Ehrenamtspauschale)."],
+    ["m4", "Wurden zweckgebundene Zuschüsse und Spenden für ihren Zweck verwendet?", "Ein Zuschuss für Übungsleiter darf nicht für das Vereinsheim ausgegeben werden. Zweckbindung steht im Bescheid oder auf der Spendenquittung."]
+  ]},
+  { g: "Barkasse", qs: [
+    ["k1", "Wurde die Barkasse am Prüfungstag gezählt und mit dem Kassenbuch abgeglichen?", "Zählen Sie das Bargeld im Beisein des Kassierers. Den Betrag tragen Sie im Schritt »Importieren« unter »Barkasse gezählt« ein."],
+    ["k2", "Ist das Kassenbuch zeitnah und ohne Lücken geführt?", "Einträge sollten fortlaufend und datiert sein. Radierungen oder nachträgliche Sammelbuchungen sind ein Warnzeichen."]
+  ]},
+  { g: "Spenden und Steuern", qs: [
+    ["s1", "Stimmen die ausgestellten Spendenquittungen mit den Spendeneingängen überein?", "Für jede Zuwendungsbestätigung muss es einen Eingang geben. Falsche Bestätigungen können den Verein haften lassen."],
+    ["s2", "Wurden Fristen und Pflichten gegenüber dem Finanzamt eingehalten (z. B. Steuererklärung, Freistellungsbescheid gültig)?", "Prüfpilot kann das nicht für Sie beurteilen. Fragen Sie nach dem aktuellen Freistellungsbescheid und notieren Sie Unklarheiten als Feststellung."]
+  ]}
+];
+const REGELN_INFO = {
+  hoch: "Hoher Betrag", rund: "Runder Betrag", bar: "Barabhebung / Bargeld", vorstand: "Zahlung an Vorstand",
+  ohneZweck: "Ohne Verwendungszweck", zufall: "Zufallsauswahl"
+};
+
+/* ---------- Beispieldaten (fiktiver Verein, mit eingebauten Fehlern) ---------- */
+function beispiel() {
+  const b = (datum, name, text, betrag) => ({ id: uid(), datum, name, text, betrag: Math.round(betrag * 100), umbuchung: /barabhebung|bareinzahlung|einzahlung kasse/i.test(text + " " + name) });
+  const bank = [
+    b("2025-01-15", "Mitglieder (Sammellastschrift)", "Mitgliedsbeiträge Q1 2025", 4860),
+    b("2025-01-20", "Stadt Grünwiesen", "Hallenmiete Jan-Jun 2025", -1240),
+    b("2025-02-03", "Geldautomat Hauptstr.", "Barabhebung", -500),
+    b("2025-02-14", "Kai Brenner", "", -380),
+    b("2025-03-01", "Landessportbund", "Mitgliedsbeitrag und Sportversicherung 2025", -1126.8),
+    b("2025-03-18", "Bäckerei Hollmann", "Spende Jugendabteilung", 1000),
+    b("2025-04-15", "Mitglieder (Sammellastschrift)", "Mitgliedsbeiträge Q2 2025", 4720),
+    b("2025-04-22", "Sporthaus Meier GmbH", "RE 2025-0412 Trikots Jugend", -3214.5),
+    b("2025-05-10", "Stadt Grünwiesen", "Übungsleiterzuschuss 2025", 2400),
+    b("2025-06-02", "Lena Ostrowski", "Übungsleiterpauschale H1 2025", -1200),
+    b("2025-06-30", "Kai Brenner", "Auslagen Sommerfest", -246.9),
+    b("2025-07-15", "Mitglieder (Sammellastschrift)", "Mitgliedsbeiträge Q3 2025", 4690),
+    b("2025-07-20", "Getränke Hahn", "RE 7781 Sommerfest Getränke", -892.35),
+    b("2025-08-05", "TSV Grünwiesen Kasse", "Bareinzahlung Sommerfest", 1350),
+    b("2025-09-12", "Stadtwerke Grünwiesen", "Strom Vereinsheim Abschlag", -614.22),
+    b("2025-10-15", "Mitglieder (Sammellastschrift)", "Mitgliedsbeiträge Q4 2025", 4655),
+    b("2025-10-28", "Elektro Vogt", "RE 1093 Reparatur Flutlicht", -1785),
+    b("2025-11-03", "Geldautomat Hauptstr.", "Barabhebung", -300),
+    b("2025-11-20", "Sabine Roth", "Erstattung Porto Einladungen MV", -42.6),
+    b("2025-12-01", "Gasthaus Linde", "Weihnachtsfeier", -1100),
+    b("2025-12-30", "Sparkasse Grünwiesen", "Kontoführung 2025", -118.8),
+    b("2025-12-31", "Sparkasse Grünwiesen", "Zinsen", 3.12)
+  ];
+  const kasse = [
+    b("2025-02-03", "Bank", "Abhebung vom Vereinskonto (Barabhebung)", 500),
+    b("2025-02-10", "Schiedsrichter Kreisliga", "Schiedsrichtergeld 3 Spiele", -120),
+    b("2025-03-05", "Schreibwaren Kunz", "Büromaterial", -38.9),
+    b("2025-06-28", "Sommerfest", "Einnahmen Kuchen und Getränke", 1642.5),
+    b("2025-06-29", "Metzgerei Ahrens", "Grillgut Sommerfest", -214.3),
+    b("2025-08-05", "Bank", "Einzahlung Kasse auf Vereinskonto", -1350),
+    b("2025-11-03", "Bank", "Abhebung vom Vereinskonto (Barabhebung)", 300),
+    b("2025-11-15", "Schiedsrichter Kreisliga", "Schiedsrichtergeld 4 Spiele", -160),
+    b("2025-12-01", "Spielwaren Funke", "Nikolausgeschenke Jugend", -233.2)
+  ];
+  const bankAnf = 1248015, kasseAnf = 28640;
+  const bankEnd = bankAnf + sum(bank, x => x.betrag);
+  const kasseEnd = kasseAnf + sum(kasse, x => x.betrag);
+  const ein = sum([...bank, ...kasse].filter(x => !x.umbuchung && x.betrag > 0), x => x.betrag);
+  const aus = -sum([...bank, ...kasse].filter(x => !x.umbuchung && x.betrag < 0), x => x.betrag);
+  return {
+    v: 1, beispiel: true,
+    verein: { name: "TSV Grünwiesen 1923 e.V.", vr: "VR 4711, Amtsgericht Grünwiesen", jahr: "2025", stichtag: "2025-12-31", pruefDatum: "2026-02-21", pruefer1: "Marta Klein", pruefer2: "Tobias Wendt", kassierer: "Sabine Roth", vorstand: "Kai Brenner, Jonas Feld, Sabine Roth", frist: "2026-02-14" },
+    unterlagen: Object.fromEntries(UNTERLAGEN.map(([k]) => [k, ["protokolle", "vertraege"].includes(k) ? "offen" : (k === "spenden" ? "fehlt" : "erhalten")])),
+    papier: false,
+    bank: { anfang: bankAnf, ende: bankEnd, buchungen: bank, quelle: "Beispieldaten" },
+    kasse: { anfang: kasseAnf, ende: kasseEnd, gezaehlt: kasseEnd - 3000, buchungen: kasse, quelle: "Beispieldaten" },
+    vorjahr: { bank: bankAnf, kasse: kasseAnf },
+    bericht: { anfang: bankAnf + kasseAnf, einnahmen: ein, ausgaben: aus - 15000, bank: bankEnd, kasse: kasseEnd },
+    regeln: { hoch: 100000, zufall: 4, seed: 2025 },
+    stichprobe: {},
+    checkliste: {
+      v1: { a: "ja" }, v2: { a: "ja", n: "Nur Girokonto Sparkasse und Barkasse." }, v3: { a: "nein", n: "Für die Zahlung an K. Brenner vom 14.02. liegt kein Beleg vor." },
+      b1: { a: "ja" }, b2: { a: "ja" }, b3: { a: "na" }, m1: { a: "ja" }
+    },
+    feststellungen: [
+      { id: uid(), titel: "Kassendifferenz Barkasse", beschreibung: "Beim Zählen der Barkasse am 21.02.2026 fehlten 30,00 € gegenüber dem Kassenbuch.", schwere: "gering", empfehlung: "Differenz aufklären; Kasse künftig monatlich zählen und Zählprotokoll führen.", foto: "", quelle: "Abstimmung" }
+    ],
+    empfehlung: "",
+    auflagen: ""
+  };
+}
+function leer() {
+  return {
+    v: 1, beispiel: false,
+    verein: { name: "", vr: "", jahr: String(new Date().getFullYear() - 1), stichtag: (new Date().getFullYear() - 1) + "-12-31", pruefDatum: todayISO(), pruefer1: "", pruefer2: "", kassierer: "", vorstand: "", frist: "" },
+    unterlagen: Object.fromEntries(UNTERLAGEN.map(([k]) => [k, "offen"])),
+    papier: false,
+    bank: { anfang: null, ende: null, buchungen: [], quelle: "" },
+    kasse: { anfang: null, ende: null, gezaehlt: null, buchungen: [], quelle: "" },
+    vorjahr: { bank: null, kasse: null },
+    bericht: { anfang: null, einnahmen: null, ausgaben: null, bank: null, kasse: null },
+    regeln: { hoch: 100000, zufall: 4, seed: Math.floor(Math.random() * 9000) + 1000 },
+    stichprobe: {}, checkliste: {}, feststellungen: [], empfehlung: "", auflagen: ""
+  };
+}
+
+/* ---------- Zustand ---------- */
+const KEY = "pruefpilot.v1";
+let S, step = "vorbereiten";
+try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch (e) { S = null; }
+if (!S || S.v !== 1) S = beispiel();
+try { const st = localStorage.getItem(KEY + ".step"); if (st) step = st; } catch (e) {}
+let saveWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { if (!saveWarned) { toast("Automatisches Speichern im Browser nicht möglich. Sichern Sie über »Prüfungsdatei speichern«."); saveWarned = true; } }
+}
+function getPath(o, p) { return p.split(".").reduce((a, k) => a == null ? a : a[k], o); }
+function setPath(o, p, v) { const ks = p.split("."); const last = ks.pop(); const t = ks.reduce((a, k) => (a[k] ??= {}), o); t[last] = v; }
+
+/* ---------- Berechnungen ---------- */
+const vorstandNamen = () => S.verein.vorstand.split(/[,;\n]/).map(s => s.trim()).filter(s => s.length > 2);
+function alleBuchungen() {
+  return [
+    ...S.bank.buchungen.map(x => ({ ...x, konto: "Bank" })),
+    ...S.kasse.buchungen.map(x => ({ ...x, konto: "Kasse" }))
+  ];
+}
+function ist() {
+  const all = alleBuchungen().filter(x => !x.umbuchung);
+  const bankEnd = S.bank.anfang == null ? null : S.bank.anfang + sum(S.bank.buchungen, x => x.betrag);
+  const kasseEnd = S.kasse.anfang == null ? null : S.kasse.anfang + sum(S.kasse.buchungen, x => x.betrag);
+  return {
+    ein: sum(all.filter(x => x.betrag > 0), x => x.betrag),
+    aus: -sum(all.filter(x => x.betrag < 0), x => x.betrag),
+    bankEnd, kasseEnd,
+    umb: alleBuchungen().filter(x => x.umbuchung)
+  };
+}
+function abstimmung() {
+  const I = ist(), B = S.bericht, P = S.papier;
+  const c = (id, titel, erkl, rows, soll, istv) => {
+    const has = soll != null && istv != null;
+    return { id, titel, erkl, rows, soll, ist: istv, diff: has ? istv - soll : null, status: has ? (istv === soll ? "ok" : "bad") : "na" };
+  };
+  const list = [];
+  list.push(c("vj-bank", "Anfangsbestand Bank = Endbestand Vorjahr", "Der Kontostand zum Jahresbeginn muss dem Endbestand aus dem Vorjahresbericht entsprechen.",
+    [["Endbestand Vorjahr", S.vorjahr.bank], ["Anfangsbestand lt. Auszug", S.bank.anfang]], S.vorjahr.bank, S.bank.anfang));
+  list.push(c("vj-kasse", "Anfangsbestand Kasse = Endbestand Vorjahr", "Auch die Barkasse startet mit dem Bestand, mit dem das Vorjahr endete.",
+    [["Endbestand Vorjahr", S.vorjahr.kasse], ["Anfangsbestand Kassenbuch", S.kasse.anfang]], S.vorjahr.kasse, S.kasse.anfang));
+  if (!P) {
+    list.push(c("bank-fort", "Bankbuchungen ergeben den Endbestand lt. Auszug", "Anfangsbestand plus alle importierten Buchungen muss genau den Endbestand des letzten Kontoauszugs ergeben. Sonst fehlen Buchungen im Import.",
+      [["Anfangsbestand", S.bank.anfang], ["+ Summe Buchungen", sum(S.bank.buchungen, x => x.betrag)], ["= rechnerisch", I.bankEnd], ["Endbestand lt. Auszug", S.bank.ende]], S.bank.ende, I.bankEnd));
+    list.push(c("kasse-fort", "Kassenbuch ergibt den Endbestand", "Anfangsbestand plus alle Einträge im Kassenbuch muss dem Endbestand im Kassenbuch entsprechen.",
+      [["Anfangsbestand", S.kasse.anfang], ["+ Summe Einträge", sum(S.kasse.buchungen, x => x.betrag)], ["= rechnerisch", I.kasseEnd], ["Endbestand Kassenbuch", S.kasse.ende]], S.kasse.ende, I.kasseEnd));
+    const umbSum = sum(I.umb, x => x.betrag);
+    list.push(c("umbuchung", "Umbuchungen Bank ↔ Kasse gleichen sich aus", "Geld, das vom Konto abgehoben wird, muss in der Kasse ankommen und umgekehrt. Die Summe aller Umbuchungen muss null ergeben.",
+      [["Abgänge", sum(I.umb.filter(x => x.betrag < 0), x => x.betrag)], ["Zugänge", sum(I.umb.filter(x => x.betrag > 0), x => x.betrag)]], 0, I.umb.length ? umbSum : null));
+  }
+  list.push(c("kasse-zaehl", "Gezählte Barkasse = Endbestand Kassenbuch", "Das Bargeld, das Sie am Prüfungstag zählen, muss zum Kassenbuch passen (ggf. Bewegungen nach dem Stichtag berücksichtigen).",
+    [["Endbestand Kassenbuch", S.kasse.ende], ["Gezählt", S.kasse.gezaehlt]], S.kasse.ende, S.kasse.gezaehlt));
+  if (!P) {
+    list.push(c("ein", "Einnahmen lt. Kassenbericht = Buchungen", "Die Summe aller Einnahmen auf Konto und Kasse (ohne Umbuchungen) muss mit dem Kassenbericht übereinstimmen.",
+      [["Lt. Kassenbericht", B.einnahmen], ["Aus Buchungen", I.ein]], B.einnahmen, S.bank.buchungen.length + S.kasse.buchungen.length ? I.ein : null));
+    list.push(c("aus", "Ausgaben lt. Kassenbericht = Buchungen", "Ebenso für die Ausgaben. Eine Abweichung deutet auf vergessene oder doppelt erfasste Posten im Bericht hin.",
+      [["Lt. Kassenbericht", B.ausgaben], ["Aus Buchungen", I.aus]], B.ausgaben, S.bank.buchungen.length + S.kasse.buchungen.length ? I.aus : null));
+  }
+  const rechn = (B.anfang != null && B.einnahmen != null && B.ausgaben != null) ? B.anfang + B.einnahmen - B.ausgaben : null;
+  const berEnde = (B.bank != null && B.kasse != null) ? B.bank + B.kasse : null;
+  list.push(c("bericht", "Kassenbericht ist in sich schlüssig", "Anfangsbestand plus Einnahmen minus Ausgaben muss den ausgewiesenen Endbestand (Bank + Kasse) ergeben.",
+    [["Anfangsbestand", B.anfang], ["+ Einnahmen", B.einnahmen], ["− Ausgaben", B.ausgaben], ["= rechnerisch", rechn], ["Ausgewiesen (Bank + Kasse)", berEnde]], berEnde, rechn));
+  list.push(c("ber-bank", "Bankbestand im Bericht = Kontoauszug", "Der im Kassenbericht genannte Kontostand muss dem letzten Kontoauszug zum Stichtag entsprechen.",
+    [["Lt. Kassenbericht", B.bank], ["Lt. Kontoauszug", S.bank.ende]], B.bank, S.bank.ende));
+  list.push(c("ber-kasse", "Kassenbestand im Bericht = Kassenbuch", "Der im Bericht genannte Barbestand muss dem Kassenbuch zum Stichtag entsprechen.",
+    [["Lt. Kassenbericht", B.kasse], ["Lt. Kassenbuch", S.kasse.ende]], B.kasse, S.kasse.ende));
+  return list;
+}
+function stichprobeVorschlag() {
+  const vs = vorstandNamen().map(n => n.toLowerCase());
+  const R = S.regeln;
+  const out = [];
+  const all = alleBuchungen().filter(x => !x.umbuchung || /barabhebung/i.test(x.text + x.name));
+  for (const x of all) {
+    const g = [];
+    const a = Math.abs(x.betrag);
+    if (x.betrag < 0 && a >= R.hoch) g.push("hoch");
+    if (x.betrag < 0 && a >= 10000 && a % 10000 === 0) g.push("rund");
+    if (/barabhebung|geldautomat|bargeld/i.test(x.text + " " + x.name) && x.konto === "Bank") g.push("bar");
+    if (x.betrag < 0 && vs.some(v => (x.name || "").toLowerCase().includes(v))) g.push("vorstand");
+    if ((x.text || "").trim().length < 4) g.push("ohneZweck");
+    if (g.length) out.push({ id: x.id, g });
+  }
+  const chosen = new Set(out.map(o => o.id));
+  const rest = alleBuchungen().filter(x => !chosen.has(x.id) && !x.umbuchung);
+  const rnd = mulberry32(Number(R.seed) || 1);
+  const pool = rest.slice();
+  for (let i = 0; i < Math.min(Number(R.zufall) || 0, pool.length); i++) {
+    const j = i + Math.floor(rnd() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+    out.push({ id: pool[i].id, g: ["zufall"] });
+  }
+  return out;
+}
+function buchungById(id) { return alleBuchungen().find(x => x.id === id); }
+function checklistStats() {
+  const all = CHECKLISTE.flatMap(g => g.qs.map(q => q[0]));
+  const ans = all.filter(k => S.checkliste[k]?.a);
+  return { total: all.length, done: ans.length, nein: all.filter(k => S.checkliste[k]?.a === "nein").length };
+}
+function empfehlungVorschlag() {
+  const diffs = abstimmung().filter(c => c.status === "bad").length;
+  const wes = S.feststellungen.filter(f => f.schwere === "wesentlich").length;
+  if (wes > 0) return "auflagen";
+  if (diffs > 0 || S.feststellungen.length) return "auflagen";
+  return "uneingeschraenkt";
+}
+
+/* ---------- Schritte ---------- */
+const STEPS = [
+  ["vorbereiten", "Vorbereiten"], ["importieren", "Importieren"], ["abstimmen", "Abstimmen"], ["stichprobe", "Stichprobe"],
+  ["checkliste", "Checkliste"], ["feststellungen", "Feststellungen"], ["bericht", "Bericht"]
+];
+function stepStatus(id) {
+  switch (id) {
+    case "vorbereiten": { const v = Object.values(S.unterlagen); const e = v.filter(x => x === "erhalten").length; return [`${e}/${v.length} Unterlagen erhalten`, e === v.length ? "ok" : (v.includes("fehlt") ? "warn" : ""), e === v.length]; }
+    case "importieren": { const n = S.bank.buchungen.length + S.kasse.buchungen.length; return S.papier ? ["Papier-Modus", "", S.bank.anfang != null] : [n ? `${n} Buchungen` : "Noch keine Daten", "", n > 0]; }
+    case "abstimmen": { const a = abstimmung(); const bad = a.filter(c => c.status === "bad").length; const na = a.filter(c => c.status === "na").length; return [bad ? `${bad} Differenz${bad > 1 ? "en" : ""}` : (na === a.length ? "Daten fehlen" : "Alles stimmt"), bad ? "bad" : (na === a.length ? "" : "ok"), !bad && na < a.length]; }
+    case "stichprobe": { const sp = stichprobeVorschlag(); const d = sp.filter(s => S.stichprobe[s.id]?.st).length; const m = sp.filter(s => S.stichprobe[s.id]?.st === "mangel").length; return [`${d}/${sp.length} geprüft${m ? `, ${m} Mangel` : ""}`, m ? "bad" : "", sp.length > 0 && d === sp.length]; }
+    case "checkliste": { const c = checklistStats(); return [`${c.done}/${c.total} beantwortet`, c.nein ? "warn" : "", c.done === c.total]; }
+    case "feststellungen": { const n = S.feststellungen.length; return [n ? `${n} erfasst` : "Keine", n ? "warn" : "", false]; }
+    case "bericht": { const e = { uneingeschraenkt: "Entlastung", auflagen: "Entlastung mit Auflagen", keine: "Keine Entlastung" }[S.empfehlung]; return [e || "Empfehlung offen", e ? "ok" : "", !!e]; }
+  }
+}
+function renderNav() {
+  $("#nav").innerHTML = STEPS.map(([id, t], i) => {
+    const [s, cls, done] = stepStatus(id);
+    return `<button class="step-btn" data-act="go" data-step="${id}" ${id === step ? 'aria-current="step"' : ""}>
+      <span class="step-n ${done ? "done" : ""}">${done ? ICON.ok : i + 1}</span>
+      <span class="step-t">${t}</span><span class="step-s ${cls}">${esc(s)}</span></button>`;
+  }).join("") + `<p class="nav-note">Alle Daten bleiben in diesem Browser. Nichts wird an einen Server gesendet.</p>`;
+  const v = S.verein;
+  $("#case").innerHTML = v.name ? `<b>${esc(v.name)}</b> · Geschäftsjahr ${esc(v.jahr)}` : "Neue Prüfung";
+}
+function bannerHtml() {
+  return S.beispiel ? `<div class="banner"><span><b>Beispielprüfung:</b> fiktiver Verein mit eingebauten Fehlern zum Ausprobieren.</span><span class="spacer"></span><button class="btn small" data-act="newAudit">Eigene Prüfung beginnen</button></div>` : "";
+}
+const inp = (path, label, opts = {}) => {
+  const v = getPath(S, path);
+  const id = "f-" + path.replace(/\./g, "-");
+  if (opts.money) return `<div class="field"><label for="${id}">${label}</label><input type="text" inputmode="decimal" class="money" id="${id}" data-bind="${path}" data-type="money" value="${esc(moneyInput(v))}" placeholder="0,00"></div>`;
+  return `<div class="field"><label for="${id}">${label}</label><input type="${opts.type || "text"}" id="${id}" data-bind="${path}" ${opts.type === "number" ? 'data-type="int"' : ""} value="${esc(v ?? "")}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""}></div>`;
+};
+
+function viewVorbereiten() {
+  const v = S.verein;
+  const anf = anforderungsText();
+  return `<div class="head"><span class="eyebrow">Schritt 1 von 7</span><h2>Prüfung vorbereiten</h2>
+    <p class="lead">Legen Sie den Verein an und fordern Sie die Unterlagen beim Kassierer an. Planen Sie etwa zwei Wochen Vorlauf vor dem Prüfungstermin ein.</p></div>
+  ${bannerHtml()}
+  <section class="panel"><h3>Verein und Prüfung</h3>
+    <div class="grid2">${inp("verein.name", "Name des Vereins")}${inp("verein.vr", "Vereinsregister", { ph: "VR 1234, Amtsgericht …" })}</div>
+    <div class="grid3">${inp("verein.jahr", "Geschäftsjahr")}${inp("verein.stichtag", "Stichtag", { type: "date" })}${inp("verein.pruefDatum", "Prüfungstermin", { type: "date" })}</div>
+    <div class="grid3">${inp("verein.pruefer1", "Kassenprüfer/in 1")}${inp("verein.pruefer2", "Kassenprüfer/in 2")}${inp("verein.kassierer", "Kassierer/in")}</div>
+    <div class="field"><label for="f-verein-vorstand">Vorstandsmitglieder (durch Komma getrennt)</label><input type="text" id="f-verein-vorstand" data-bind="verein.vorstand" value="${esc(v.vorstand)}">
+    <span class="hint">Zahlungen an diese Personen markiert Prüfpilot automatisch für die Stichprobe.</span></div>
+  </section>
+  <section class="panel"><div class="panel-h"><h3>Unterlagen</h3><span class="hint">Status je Unterlage</span></div>
+    <div class="doc-list">${UNTERLAGEN.map(([k, t]) => {
+      const st = S.unterlagen[k] || "offen";
+      return `<div class="doc-item"><span class="t">${esc(t)}</span><span class="seg" role="group" aria-label="Status ${esc(t)}">
+        ${[["offen", "Offen", "s-open"], ["erhalten", "Erhalten", "s-ok"], ["fehlt", "Fehlt", "s-bad"]].map(([val, l, c]) => `<button class="${c}" aria-pressed="${st === val}" data-act="setUnterlage" data-k="${k}" data-v="${val}">${l}</button>`).join("")}
+      </span></div>`;
+    }).join("")}</div>
+  </section>
+  <section class="panel"><div class="panel-h"><h3>Anforderung an den Kassierer</h3><button class="btn small" data-act="copy" data-src="anfText">Text kopieren</button></div>
+    ${inp("verein.frist", "Unterlagen bis", { type: "date" })}
+    <textarea id="anfText" readonly style="min-height:220px">${esc(anf)}</textarea>
+    <p class="hint">In der fertigen App bekommt der Kassierer hier einen Upload-Link. Im Prototyp kopieren Sie den Text in eine E-Mail.</p>
+  </section>`;
+}
+function anforderungsText() {
+  const v = S.verein;
+  const fehlend = UNTERLAGEN.filter(([k]) => S.unterlagen[k] !== "erhalten");
+  return `Hallo ${v.kassierer || "[Kassierer/in]"},
+
+für die Kassenprüfung des Geschäftsjahres ${v.jahr} ${v.pruefDatum ? "am " + dDE(v.pruefDatum) + " " : ""}benötigen wir ${v.frist ? "bis zum " + dDE(v.frist) : "rechtzeitig vorher"} folgende Unterlagen:
+
+${fehlend.map(([, t]) => "- " + t).join("\n") || "- (alle Unterlagen liegen bereits vor)"}
+
+Kontoauszüge gerne zusätzlich als CSV-Export aus dem Online-Banking (Zeitraum 01.01.–31.12.${v.jahr}).
+
+Vielen Dank und viele Grüße
+${[v.pruefer1, v.pruefer2].filter(Boolean).join(" und ") || "[Kassenprüfer]"}`;
+}
+
+function buchTable(konto) {
+  const list = S[konto].buchungen;
+  if (!list.length) return `<p class="empty">Noch keine Buchungen importiert.</p>`;
+  return `<div class="tbl-wrap max-h"><table><thead><tr><th>Datum</th><th>Name</th><th>Verwendungszweck</th><th class="r">Betrag</th><th title="Geldbewegung zwischen Bank und Kasse">Umbuchung</th></tr></thead><tbody>
+    ${list.map(x => `<tr><td class="mono">${esc(dDE(x.datum))}</td><td>${esc(x.name)}</td><td>${x.text ? esc(x.text) : '<span class="chip warn">fehlt</span>'}</td>
+      <td class="amt ${x.betrag < 0 ? "neg" : ""}">${eur(x.betrag)}</td>
+      <td><input type="checkbox" aria-label="Umbuchung" data-act="toggleUmb" data-konto="${konto}" data-id="${x.id}" ${x.umbuchung ? "checked" : ""}></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function viewImportieren() {
+  const P = S.papier;
+  return `<div class="head"><span class="eyebrow">Schritt 2 von 7</span><h2>Daten importieren</h2>
+    <p class="lead">Laden Sie die Kontoumsätze als CSV aus dem Online-Banking und das Kassenbuch als CSV. Die Dateien werden nur in diesem Browser gelesen.</p></div>
+  ${bannerHtml()}
+  <section class="panel"><div class="row"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="papier" data-act="togglePapier" ${P ? "checked" : ""}> <span><b>Papier-Modus:</b> Der Verein hat keine digitalen Daten. Ich tippe nur Anfangs- und Endbestände ein.</span></label></div></section>
+  ${P ? "" : `
+  <section class="panel"><div class="panel-h"><h3>Bankkonto</h3><div class="row">
+      <label class="btn small file-btn">CSV-Datei wählen<input type="file" accept=".csv,text/csv,.txt" data-import="bank"></label>
+      <button class="btn small" data-act="copy" data-src="csvSample">Beispiel-CSV kopieren</button></div></div>
+    <p class="hint">${S.bank.quelle ? "Quelle: " + esc(S.bank.quelle) + " · " : ""}${S.bank.buchungen.length} Buchungen. Erkannt werden Spalten wie Buchungstag, Betrag, Verwendungszweck und Begünstigter (Sparkasse, Volksbank, DKB, ING u. a.).</p>
+    <textarea id="csvSample" readonly hidden>${esc(beispielCsv())}</textarea>
+    ${buchTable("bank")}
+  </section>
+  <section class="panel"><div class="panel-h"><h3>Barkasse (Kassenbuch)</h3>
+      <label class="btn small file-btn">CSV-Datei wählen<input type="file" accept=".csv,text/csv,.txt" data-import="kasse"></label></div>
+    <p class="hint">${S.kasse.buchungen.length} Einträge. Spalten: Datum, Text, Betrag (oder Einnahme/Ausgabe getrennt).</p>
+    ${buchTable("kasse")}
+  </section>`}
+  <section class="panel"><h3>Bestände laut Unterlagen</h3>
+    <div class="grid2">${inp("bank.anfang", "Bank: Anfangsbestand lt. Auszug", { money: 1 })}${inp("bank.ende", "Bank: Endbestand lt. Auszug", { money: 1 })}</div>
+    <div class="grid3">${inp("kasse.anfang", "Kasse: Anfangsbestand", { money: 1 })}${inp("kasse.ende", "Kasse: Endbestand Kassenbuch", { money: 1 })}${inp("kasse.gezaehlt", "Kasse: am Prüfungstag gezählt", { money: 1 })}</div>
+  </section>
+  <section class="panel"><h3>Vorjahresbericht</h3>
+    <div class="grid2">${inp("vorjahr.bank", "Endbestand Bank Vorjahr", { money: 1 })}${inp("vorjahr.kasse", "Endbestand Kasse Vorjahr", { money: 1 })}</div>
+  </section>
+  <section class="panel"><h3>Kassenbericht des Kassierers</h3>
+    <div class="grid3">${inp("bericht.anfang", "Anfangsbestand gesamt", { money: 1 })}${inp("bericht.einnahmen", "Einnahmen gesamt", { money: 1 })}${inp("bericht.ausgaben", "Ausgaben gesamt", { money: 1 })}</div>
+    <div class="grid2">${inp("bericht.bank", "Endbestand Bank", { money: 1 })}${inp("bericht.kasse", "Endbestand Kasse", { money: 1 })}</div>
+    <p class="hint">Ausgaben als positive Zahl eintragen. Umbuchungen zwischen Bank und Kasse zählen nicht als Einnahme oder Ausgabe.</p>
+  </section>`;
+}
+function beispielCsv() {
+  return `Buchungstag;Valutadatum;Beguenstigter/Zahlungspflichtiger;Verwendungszweck;Betrag;Waehrung
+15.01.2025;15.01.2025;Mitglieder (Sammellastschrift);Mitgliedsbeiträge Q1 2025;4.860,00;EUR
+20.01.2025;20.01.2025;Stadt Grünwiesen;Hallenmiete Jan-Jun 2025;-1.240,00;EUR
+03.02.2025;03.02.2025;Geldautomat Hauptstr.;Barabhebung;-500,00;EUR`;
+}
+
+function viewAbstimmen() {
+  const A = abstimmung(), I = ist();
+  const bad = A.filter(c => c.status === "bad");
+  return `<div class="head"><span class="eyebrow">Schritt 3 von 7</span><h2>Automatische Abstimmung</h2>
+    <p class="lead">Prüfpilot gleicht Bestände, Buchungen und Kassenbericht ab. Jede Differenz müssen Sie mit dem Kassierer klären oder als Feststellung aufnehmen.</p></div>
+  ${bannerHtml()}
+  <div class="kpis">
+    <div class="kpi"><div class="k">Einnahmen (ohne Umbuchungen)</div><div class="v">${eur(I.ein)}</div></div>
+    <div class="kpi"><div class="k">Ausgaben (ohne Umbuchungen)</div><div class="v">${eur(I.aus)}</div></div>
+    <div class="kpi"><div class="k">Endbestand Bank + Kasse</div><div class="v">${I.bankEnd != null && I.kasseEnd != null ? eur(I.bankEnd + I.kasseEnd) : "–"}</div></div>
+    <div class="kpi"><div class="k">Ergebnis</div><div class="v" style="color:var(${bad.length ? "--bad" : "--accent"})">${bad.length ? bad.length + " Differenz" + (bad.length > 1 ? "en" : "") : "stimmt"}</div></div>
+  </div>
+  <section class="panel">${A.map(c => `<div class="check-row">
+    <span class="tick ${c.status}">${ICON[c.status]}</span>
+    <div><h3>${esc(c.titel)}</h3><p class="hint">${esc(c.erkl)}</p>
+      <div class="calc">${c.rows.map(([l, v]) => `<span>${esc(l)}</span><span>${v == null ? "–" : eur(v)}</span>`).join("")}</div></div>
+    <div class="check-side">${c.status === "ok" ? '<span class="chip ok">stimmt</span>' : c.status === "na" ? '<span class="chip neutral">Daten fehlen</span>' :
+      `<span class="chip bad">Differenz</span><span class="diff neg">${eur(c.diff)}</span><button class="btn small" data-act="fsFromCheck" data-id="${c.id}">Als Feststellung</button>`}</div>
+  </div>`).join("")}</section>`;
+}
+
+function viewStichprobe() {
+  const sp = stichprobeVorschlag();
+  const n = alleBuchungen().filter(x => !x.umbuchung).length;
+  return `<div class="head"><span class="eyebrow">Schritt 4 von 7</span><h2>Stichprobe</h2>
+    <p class="lead">Niemand muss jeden Beleg ansehen. Prüfpilot wählt die risikoreichen Buchungen aus und ergänzt eine Zufallsauswahl. Legen Sie sich zu jeder Buchung den Beleg vor.</p></div>
+  ${bannerHtml()}
+  <section class="panel"><h3>Auswahlregeln</h3>
+    <div class="grid3">${inp("regeln.hoch", "Hoher Betrag ab", { money: 1 })}${inp("regeln.zufall", "Zusätzliche Zufallsauswahl (Anzahl)", { type: "number" })}${inp("regeln.seed", "Startwert Zufall", { type: "number" })}</div>
+    <p class="hint">Immer ausgewählt: hohe und runde Ausgaben (ab 100 €), Barabhebungen, Zahlungen an Vorstandsmitglieder, Buchungen ohne Verwendungszweck. Der Startwert macht die Zufallsauswahl nachvollziehbar und steht im Bericht. ${sp.length} von ${n} Buchungen ausgewählt.</p>
+    <div class="row"><button class="btn small" data-act="rerender">Auswahl aktualisieren</button><button class="btn small" data-act="newSeed">Neue Zufallsauswahl</button></div>
+  </section>
+  <div class="sp-list">${sp.length ? sp.map(s => {
+    const x = buchungById(s.id); if (!x) return "";
+    const r = S.stichprobe[s.id] || {};
+    return `<div class="sp-card ${r.st || ""}">
+      <div class="sp-top"><span class="mono hint">${esc(dDE(x.datum))} · ${x.konto}</span><span class="who">${esc(x.name || "–")}</span><span class="num ${x.betrag < 0 ? "neg" : ""}">${eur(x.betrag)}</span></div>
+      <div>${x.text ? esc(x.text) : '<span class="hint">Kein Verwendungszweck</span>'}</div>
+      <div class="reasons">${s.g.map(g => `<span class="chip ${g === "zufall" ? "neutral" : "warn"}">${REGELN_INFO[g]}</span>`).join("")}</div>
+      <div class="row"><span class="seg" role="group" aria-label="Ergebnis">
+        <button class="s-ok" aria-pressed="${r.st === "ok"}" data-act="spSet" data-id="${s.id}" data-v="ok">Beleg in Ordnung</button>
+        <button class="s-bad" aria-pressed="${r.st === "mangel"}" data-act="spSet" data-id="${s.id}" data-v="mangel">Mangel</button></span>
+        ${r.st === "mangel" ? `<button class="btn small" data-act="fsFromSp" data-id="${s.id}">Als Feststellung</button>` : ""}</div>
+      <input type="text" aria-label="Notiz" placeholder="Notiz (z. B. Beleg fehlt, Beschluss vom …)" data-bind="stichprobe.${s.id}.n" value="${esc(r.n || "")}">
+    </div>`;
+  }).join("") : `<p class="empty">Keine Buchungen vorhanden. Importieren Sie zuerst die Kontoumsätze.</p>`}</div>`;
+}
+
+function viewCheckliste() {
+  return `<div class="head"><span class="eyebrow">Schritt 5 von 7</span><h2>Geführte Checkliste</h2>
+    <p class="lead">Beantworten Sie jede Frage. Unter »Warum?« steht, worauf es ankommt. Bei »Nein« legen Sie eine Feststellung an.</p></div>
+  ${bannerHtml()}
+  ${CHECKLISTE.map(g => `<section class="panel"><h3>${esc(g.g)}</h3><div>${g.qs.map(([k, q, why]) => {
+    const r = S.checkliste[k] || {};
+    return `<div class="q"><div class="q-top"><span class="qt">${esc(q)}</span>
+      <span class="seg" role="group" aria-label="Antwort">${[["ja", "Ja", "s-ok"], ["nein", "Nein", "s-bad"], ["na", "n. a.", "s-na"]].map(([v, l, c]) => `<button class="${c}" aria-pressed="${r.a === v}" data-act="clSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</span></div>
+      <details class="why"><summary>Warum?</summary><p>${esc(why)}</p></details>
+      <div class="row"><input type="text" aria-label="Notiz" placeholder="Notiz" data-bind="checkliste.${k}.n" value="${esc(r.n || "")}" style="flex:1 1 240px">
+      ${r.a === "nein" ? `<button class="btn small" data-act="fsFromCl" data-k="${k}">Als Feststellung</button>` : ""}</div></div>`;
+  }).join("")}</div></section>`).join("")}`;
+}
+
+function viewFeststellungen() {
+  return `<div class="head"><span class="eyebrow">Schritt 6 von 7</span><h2>Feststellungen</h2>
+    <p class="lead">Halten Sie jeden Mangel fest: was Sie gefunden haben, wie schwer er wiegt und was der Verein ändern soll. Ein Foto des Belegs hilft bei der Nachfrage.</p></div>
+  ${bannerHtml()}
+  <div class="row"><button class="btn primary" data-act="fsAdd">Feststellung hinzufügen</button></div>
+  ${S.feststellungen.length ? S.feststellungen.map((f, i) => `<section class="fs">
+    <div class="panel-h"><span class="row"><span class="mono hint">Nr. ${i + 1}</span>${f.quelle ? `<span class="chip neutral">aus ${esc(f.quelle)}</span>` : ""}</span>
+      <button class="btn small danger" data-act="fsDel" data-id="${f.id}">Löschen</button></div>
+    <div class="grid2"><div class="field"><label for="ft-${f.id}">Titel</label><input type="text" id="ft-${f.id}" data-bind="feststellungen.${i}.titel" value="${esc(f.titel)}"></div>
+      <div class="field"><label for="fw-${f.id}">Gewicht</label><select id="fw-${f.id}" data-bind="feststellungen.${i}.schwere">
+        <option value="gering" ${f.schwere === "gering" ? "selected" : ""}>Gering: Hinweis für künftige Jahre</option>
+        <option value="wesentlich" ${f.schwere === "wesentlich" ? "selected" : ""}>Wesentlich: beeinflusst die Entlastung</option></select></div></div>
+    <div class="field"><label for="fb-${f.id}">Beschreibung</label><textarea id="fb-${f.id}" data-bind="feststellungen.${i}.beschreibung">${esc(f.beschreibung)}</textarea></div>
+    <div class="field"><label for="fe-${f.id}">Empfehlung an den Vorstand</label><textarea id="fe-${f.id}" data-bind="feststellungen.${i}.empfehlung">${esc(f.empfehlung)}</textarea></div>
+    <div class="row">${f.foto ? `<img class="fs-photo" src="${f.foto}" alt="Belegfoto zu Feststellung ${i + 1}"><button class="btn small" data-act="fsFotoDel" data-id="${f.id}">Foto entfernen</button>` :
+      `<label class="btn small file-btn">Belegfoto hinzufügen<input type="file" accept="image/*" capture="environment" data-foto="${f.id}"></label>`}</div>
+  </section>`).join("") : `<section class="panel"><p class="empty">Noch keine Feststellungen. Legen Sie sie hier an oder übernehmen Sie sie direkt aus Abstimmung, Stichprobe und Checkliste.</p></section>`}`;
+}
+
+const EMPF = {
+  uneingeschraenkt: ["Entlastung empfehlen", "Keine wesentlichen Mängel"],
+  auflagen: ["Entlastung mit Auflagen", "Mängel, die der Vorstand beheben soll"],
+  keine: ["Keine Entlastung empfehlen", "Wesentliche Mängel oder Unterlagen fehlen"]
+};
+function berichtDaten() {
+  const v = S.verein, A = abstimmung(), sp = stichprobeVorschlag(), cl = checklistStats();
+  const unterl = UNTERLAGEN.filter(([k]) => S.unterlagen[k] === "erhalten").map(([, t]) => t);
+  const fehlt = UNTERLAGEN.filter(([k]) => S.unterlagen[k] === "fehlt").map(([, t]) => t);
+  const spD = sp.filter(s => S.stichprobe[s.id]?.st).length;
+  const spM = sp.filter(s => S.stichprobe[s.id]?.st === "mangel").length;
+  const n = alleBuchungen().filter(x => !x.umbuchung).length;
+  const pr = [v.pruefer1, v.pruefer2].filter(Boolean);
+  const e = S.empfehlung || empfehlungVorschlag();
+  const jahr = v.jahr || "…";
+  const satz = {
+    uneingeschraenkt: `Die Kassenprüfer haben keine wesentlichen Beanstandungen. Sie empfehlen der Mitgliederversammlung, den Vorstand für das Geschäftsjahr ${jahr} zu entlasten.`,
+    auflagen: `Die Kassenprüfer empfehlen der Mitgliederversammlung, den Vorstand für das Geschäftsjahr ${jahr} zu entlasten. Sie verbinden dies mit der Auflage, die unten genannten Feststellungen bis zur nächsten Kassenprüfung zu beheben.${S.auflagen ? " " + S.auflagen : ""}`,
+    keine: `Die Kassenprüfer können der Mitgliederversammlung die Entlastung des Vorstands für das Geschäftsjahr ${jahr} derzeit nicht empfehlen. Die Gründe ergeben sich aus den Feststellungen.${S.auflagen ? " " + S.auflagen : ""}`
+  }[e];
+  const vorgehen = [
+    `Die Prüfung fand am ${dDE(v.pruefDatum) || "…"} statt. Geprüft wurde der Zeitraum 01.01.–${dDE(v.stichtag) || "31.12."} ${S.papier ? "anhand der vorgelegten Papierunterlagen" : "anhand der Kontoumsätze und des Kassenbuchs"}.`,
+    `Bestände, Buchungen und Kassenbericht wurden in ${A.length} Schritten abgestimmt (${A.filter(c => c.status === "ok").length} ohne Differenz, ${A.filter(c => c.status === "bad").length} mit Differenz${A.filter(c => c.status === "na").length ? ", " + A.filter(c => c.status === "na").length + " mangels Daten nicht möglich" : ""}).`,
+    sp.length ? `Aus ${n} Buchungen wurden ${sp.length} risikoorientiert und per Zufall (Startwert ${S.regeln.seed}) ausgewählt und mit den Belegen verglichen; ${spD} davon wurden abschließend beurteilt, bei ${spM} ergab sich ein Mangel.` : "",
+    `Die Prüfung folgte einer Checkliste mit ${cl.total} Fragen zu Vollständigkeit, Belegen, Mittelverwendung, Barkasse sowie Spenden und Steuern; ${cl.done} wurden beantwortet.`
+  ].filter(Boolean);
+  return { v, A, unterl, fehlt, pr, e, satz, vorgehen };
+}
+function viewBericht() {
+  const D = berichtDaten(), v = D.v, vorschlag = empfehlungVorschlag();
+  return `<div class="head"><span class="eyebrow">Schritt 7 von 7</span><h2>Prüfbericht</h2>
+    <p class="lead">Wählen Sie Ihre Empfehlung. Der Bericht wird aus allen Schritten zusammengestellt und kann als PDF gespeichert und von beiden Prüfern unterschrieben werden.</p></div>
+  ${bannerHtml()}
+  <section class="panel"><div class="panel-h"><h3>Ihre Empfehlung an die Mitgliederversammlung</h3><span class="hint">Vorschlag von Prüfpilot: ${EMPF[vorschlag][0]}</span></div>
+    <div class="rec-opts">${Object.entries(EMPF).map(([k, [t, d]]) => `<button class="rec" aria-pressed="${D.e === k && !!S.empfehlung}" data-act="setEmpf" data-v="${k}"><b>${t}</b><span class="d">${d}</span></button>`).join("")}</div>
+    ${D.e !== "uneingeschraenkt" ? `<div class="field"><label for="f-auflagen">Ergänzung zur Empfehlung (optional)</label><textarea id="f-auflagen" data-bind="auflagen">${esc(S.auflagen)}</textarea></div>` : ""}
+    <p class="hint">Die Entscheidung treffen Sie als Prüfer. Prüfpilot hilft beim Prüfen und ersetzt keine Rechts- oder Steuerberatung.</p>
+    <div class="row"><button class="btn primary" data-act="pdf">Bericht als PDF speichern</button><button class="btn" data-act="copyBericht">Berichtstext kopieren</button></div>
+  </section>
+  <article class="paper" id="paper">
+    <div><div class="meta">${esc(v.name || "[Verein]")}${v.vr ? " · " + esc(v.vr) : ""}</div><h1>Bericht über die Kassenprüfung für das Geschäftsjahr ${esc(v.jahr)}</h1>
+    <div class="meta">Prüfer: ${esc(D.pr.join(", ") || "–")} · Kassierer/in: ${esc(v.kassierer || "–")} · Prüfungstag: ${esc(dDE(v.pruefDatum) || "–")}</div></div>
+    <div><h4>1. Geprüfte Unterlagen</h4><ul>${D.unterl.map(t => `<li>${esc(t)}</li>`).join("") || "<li>–</li>"}</ul>
+    ${D.fehlt.length ? `<p>Nicht vorgelegt: ${esc(D.fehlt.join("; "))}.</p>` : ""}</div>
+    <div><h4>2. Vorgehen</h4>${D.vorgehen.map(p => `<p>${esc(p)}</p>`).join("")}</div>
+    <div><h4>3. Ergebnis der Abstimmung</h4><div class="tbl-wrap"><table><thead><tr><th>Prüfschritt</th><th class="r">Differenz</th><th>Ergebnis</th></tr></thead><tbody>
+      ${D.A.map(c => `<tr><td>${esc(c.titel)}</td><td class="amt">${c.diff == null ? "–" : eur(c.diff)}</td><td>${c.status === "ok" ? "stimmt" : c.status === "bad" ? "Differenz" : "nicht geprüft"}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div><h4>4. Feststellungen</h4>${S.feststellungen.length ? `<ol>${S.feststellungen.map(f => `<li><b>${esc(f.titel || "Ohne Titel")}</b> (${f.schwere === "wesentlich" ? "wesentlich" : "gering"}). ${esc(f.beschreibung)}${f.empfehlung ? `<br><i>Empfehlung:</i> ${esc(f.empfehlung)}` : ""}</li>`).join("")}</ol>` : "<p>Keine Feststellungen.</p>"}</div>
+    <div><h4>5. Empfehlung</h4><p>${esc(D.satz)}</p>${S.empfehlung ? "" : '<p style="color:#9a4a06">Entwurf: Bitte oben eine Empfehlung auswählen.</p>'}</div>
+    <div class="sig"><div>Ort, Datum, ${esc(v.pruefer1 || "Kassenprüfer/in 1")}</div><div>Ort, Datum, ${esc(v.pruefer2 || "Kassenprüfer/in 2")}</div></div>
+  </article>`;
+}
+
+const VIEWS = { vorbereiten: viewVorbereiten, importieren: viewImportieren, abstimmen: viewAbstimmen, stichprobe: viewStichprobe, checkliste: viewCheckliste, feststellungen: viewFeststellungen, bericht: viewBericht };
+function renderMain() {
+  if (!VIEWS[step]) step = "vorbereiten";
+  const i = STEPS.findIndex(s => s[0] === step);
+  const prev = STEPS[i - 1], next = STEPS[i + 1];
+  $("#main").innerHTML = VIEWS[step]() + `<div class="row" style="margin-top:8px">
+    ${prev ? `<button class="btn" data-act="go" data-step="${prev[0]}">← ${prev[1]}</button>` : ""}<span class="spacer"></span>
+    ${next ? `<button class="btn primary" data-act="go" data-step="${next[0]}">Weiter: ${next[1]} →</button>` : ""}</div>`;
+}
+function render() { renderNav(); renderMain(); }
+
+/* ---------- CSV-Import ---------- */
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const first = text.split(/\r?\n/).slice(0, 15).join("\n");
+  const delim = [";", ",", "\t"].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function importBuchungen(text, konto) {
+  const rows = parseCsv(text);
+  const find = (h, re) => h.findIndex(c => re.test(c.trim().toLowerCase()));
+  let hi = -1, map = null;
+  for (let i = 0; i < Math.min(rows.length, 25); i++) {
+    const h = rows[i];
+    const d = find(h, /buchungstag|buchungsdatum|^datum|date|wertstellung|valuta/);
+    const a = find(h, /^betrag|umsatz|amount|betrag \(eur\)/);
+    const soll = find(h, /^soll|ausgabe/), haben = find(h, /^haben|einnahme/);
+    if (d >= 0 && (a >= 0 || (soll >= 0 && haben >= 0))) {
+      hi = i;
+      map = { d, a, soll, haben,
+        t: find(h, /verwendungszweck|buchungstext|zweck|beschreibung|^text|bezeichnung/),
+        n: find(h, /beg(ü|ue)nstigter|zahlungspflichtiger|empf(ä|ae)nger|auftraggeber|^name|gegenkonto|zahler/) };
+      break;
+    }
+  }
+  if (!map) throw new Error("Keine Spalten für Datum und Betrag gefunden. Die erste Zeile sollte Überschriften wie »Buchungstag« und »Betrag« enthalten.");
+  const out = [];
+  for (const r of rows.slice(hi + 1)) {
+    let betrag = map.a >= 0 ? parseMoney(r[map.a]) : (parseMoney(r[map.haben]) || 0) - Math.abs(parseMoney(r[map.soll]) || 0);
+    const datum = parseDate(r[map.d]);
+    if (betrag == null || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) continue;
+    const text = map.t >= 0 ? (r[map.t] || "").trim() : "";
+    const name = map.n >= 0 ? (r[map.n] || "").trim() : "";
+    out.push({ id: uid(), datum, name, text, betrag, umbuchung: /barabhebung|bareinzahlung|einzahlung kasse|abhebung (vom|von) (vereins)?konto|umbuchung/i.test(text + " " + name) });
+  }
+  if (!out.length) throw new Error("Die Datei enthält keine lesbaren Buchungen.");
+  out.sort((x, y) => x.datum.localeCompare(y.datum));
+  return out;
+}
+
+/* ---------- Bericht als PDF ---------- */
+function buildPdf() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const D = berichtDaten(), v = D.v;
+  const L = 20, W = 170; let y = 20;
+  const need = h => { if (y + h > 280) { doc.addPage(); y = 20; } };
+  const para = (t, size = 10, style = "normal", gap = 1.5) => {
+    doc.setFont("helvetica", style); doc.setFontSize(size);
+    const lines = doc.splitTextToSize(t, W);
+    for (const ln of lines) { need(size * 0.45); doc.text(ln, L, y); y += size * 0.45; }
+    y += gap;
+  };
+  const h = t => { y += 3; need(12); para(t, 12, "bold", 1); };
+  doc.setTextColor(90); para(`${v.name || "[Verein]"}${v.vr ? " · " + v.vr : ""}`, 9, "normal", 1);
+  doc.setTextColor(20); para(`Bericht über die Kassenprüfung für das Geschäftsjahr ${v.jahr}`, 16, "bold", 2);
+  doc.setTextColor(90); para(`Prüfer: ${D.pr.join(", ") || "–"} · Kassierer/in: ${v.kassierer || "–"} · Prüfungstag: ${dDE(v.pruefDatum) || "–"}`, 9, "normal", 2);
+  doc.setTextColor(20);
+  h("1. Geprüfte Unterlagen");
+  D.unterl.forEach(t => para("•  " + t, 10, "normal", 0.5));
+  if (D.fehlt.length) para("Nicht vorgelegt: " + D.fehlt.join("; ") + ".");
+  h("2. Vorgehen");
+  D.vorgehen.forEach(p => para(p));
+  h("3. Ergebnis der Abstimmung");
+  doc.setFontSize(9);
+  for (const c of D.A) {
+    need(6);
+    doc.setFont("helvetica", "normal");
+    const tl = doc.splitTextToSize(c.titel, 110);
+    doc.text(tl, L, y);
+    doc.text(c.diff == null ? "–" : eurPdf(c.diff), L + 145, y, { align: "right" });
+    doc.setFont("helvetica", "bold");
+    doc.text(c.status === "ok" ? "stimmt" : c.status === "bad" ? "Differenz" : "nicht geprüft", L + 150, y);
+    y += tl.length * 4.2 + 1.2;
+    doc.setDrawColor(220); doc.line(L, y - 3.2, L + W, y - 3.2);
+  }
+  h("4. Feststellungen");
+  if (!S.feststellungen.length) para("Keine Feststellungen.");
+  S.feststellungen.forEach((f, i) => {
+    para(`${i + 1}. ${f.titel || "Ohne Titel"} (${f.schwere === "wesentlich" ? "wesentlich" : "gering"})`, 10, "bold", 0.5);
+    if (f.beschreibung) para(f.beschreibung, 10, "normal", 0.5);
+    if (f.empfehlung) para("Empfehlung: " + f.empfehlung, 10, "italic", 1);
+    if (f.foto) {
+      try {
+        const props = doc.getImageProperties(f.foto);
+        const w = 60, hh = Math.min(70, w * props.height / props.width);
+        need(hh + 3); doc.addImage(f.foto, "JPEG", L, y, hh * props.width / props.height, hh); y += hh + 3;
+      } catch (e) {}
+    }
+    y += 1;
+  });
+  h("5. Empfehlung");
+  para(D.satz);
+  y += 18; need(20);
+  doc.setDrawColor(60); doc.line(L, y, L + 75, y); doc.line(L + 95, y, L + W, y);
+  doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(90);
+  doc.text("Ort, Datum, " + (v.pruefer1 || "Kassenprüfer/in 1"), L, y + 4);
+  doc.text("Ort, Datum, " + (v.pruefer2 || "Kassenprüfer/in 2"), L + 95, y + 4);
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) { doc.setPage(p); doc.setFontSize(7.5); doc.setTextColor(140); doc.text(`Erstellt mit Prüfpilot · Seite ${p} von ${pages}`, L, 290); }
+  return doc;
+}
+function berichtText() {
+  const D = berichtDaten(), v = D.v;
+  return [`Bericht über die Kassenprüfung für das Geschäftsjahr ${v.jahr}`, `${v.name}`, `Prüfer: ${D.pr.join(", ")} · Prüfungstag: ${dDE(v.pruefDatum)}`, "",
+    "1. Geprüfte Unterlagen", ...D.unterl.map(t => "- " + t), D.fehlt.length ? "Nicht vorgelegt: " + D.fehlt.join("; ") : "", "",
+    "2. Vorgehen", ...D.vorgehen, "",
+    "3. Ergebnis der Abstimmung", ...D.A.map(c => `- ${c.titel}: ${c.status === "ok" ? "stimmt" : c.status === "bad" ? "Differenz " + eur(c.diff) : "nicht geprüft"}`), "",
+    "4. Feststellungen", ...(S.feststellungen.length ? S.feststellungen.map((f, i) => `${i + 1}. ${f.titel} (${f.schwere}). ${f.beschreibung}${f.empfehlung ? " Empfehlung: " + f.empfehlung : ""}`) : ["Keine Feststellungen."]), "",
+    "5. Empfehlung", D.satz].join("\n");
+}
+
+/* ---------- Aktionen ---------- */
+let downloadsP = null;
+function getDownloads() { if (!downloadsP) downloadsP = (window.claude?.use ? window.claude.use("downloads") : Promise.resolve(null)).catch(() => null); return downloadsP; }
+async function saveFile(filename, data) {
+  const dl = await getDownloads();
+  if (!dl) { toast("Speichern ist in dieser Ansicht nicht verfügbar. Öffnen Sie die Seite auf claude.ai im Browser."); return; }
+  try { await dl.save({ filename, data }); toast("Datei gespeichert"); }
+  catch (e) { if (e?.code === "declined") return; toast(e?.code === "rate_limited" ? "Bitte einen Moment warten und erneut versuchen." : "Die Datei konnte nicht gespeichert werden."); }
+}
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+async function copyText(text, el) {
+  try { await navigator.clipboard.writeText(text); toast("Kopiert"); }
+  catch (e) { if (el) { el.hidden = false; el.focus(); el.select(); } toast("Text markiert. Mit Strg+C bzw. ⌘+C kopieren."); }
+}
+function slug(s) { return (s || "Verein").replace(/[^\wäöüÄÖÜß-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, ""); }
+function addFs(f) {
+  S.feststellungen.push({ id: uid(), titel: "", beschreibung: "", schwere: "gering", empfehlung: "", foto: "", quelle: "", ...f });
+  step = "feststellungen"; save(); render(); toast("Feststellung angelegt"); window.scrollTo(0, 0);
+}
+let newArmed = false;
+const ACTIONS = {
+  go(el) { step = el.dataset.step; try { localStorage.setItem(KEY + ".step", step); } catch (e) {} render(); window.scrollTo(0, 0); },
+  rerender() { render(); },
+  setUnterlage(el) { S.unterlagen[el.dataset.k] = el.dataset.v; save(); render(); },
+  copy(el) { const src = $("#" + el.dataset.src); copyText(src.value, src); },
+  togglePapier(el) { S.papier = el.checked; save(); render(); },
+  toggleUmb(el) { const b = S[el.dataset.konto].buchungen.find(x => x.id === el.dataset.id); if (b) b.umbuchung = el.checked; save(); renderNav(); },
+  fsFromCheck(el) { const c = abstimmung().find(x => x.id === el.dataset.id); addFs({ titel: "Differenz: " + c.titel, beschreibung: `${c.titel}: Es ergibt sich eine Differenz von ${eur(c.diff)}. ${c.rows.map(([l, v]) => `${l}: ${v == null ? "–" : eur(v)}`).join("; ")}.`, quelle: "Abstimmung" }); },
+  spSet(el) { (S.stichprobe[el.dataset.id] ??= {}).st = el.dataset.v; save(); render(); },
+  fsFromSp(el) { const x = buchungById(el.dataset.id); const r = S.stichprobe[el.dataset.id] || {}; addFs({ titel: `Beleg: ${x.name || "Buchung"} vom ${dDE(x.datum)}`, beschreibung: `Buchung ${dDE(x.datum)}, ${x.name}, ${x.text || "ohne Verwendungszweck"}, ${eur(x.betrag)}. ${r.n || ""}`.trim(), quelle: "Stichprobe" }); },
+  newSeed() { S.regeln.seed = Math.floor(Math.random() * 9000) + 1000; save(); render(); },
+  clSet(el) { (S.checkliste[el.dataset.k] ??= {}).a = el.dataset.v; save(); render(); },
+  fsFromCl(el) { const q = CHECKLISTE.flatMap(g => g.qs).find(q => q[0] === el.dataset.k); addFs({ titel: q[1].replace(/\?$/, "") + ": nein", beschreibung: S.checkliste[q[0]]?.n || "", quelle: "Checkliste" }); },
+  fsAdd() { addFs({}); },
+  fsDel(el) { S.feststellungen = S.feststellungen.filter(f => f.id !== el.dataset.id); save(); render(); },
+  fsFotoDel(el) { const f = S.feststellungen.find(f => f.id === el.dataset.id); if (f) f.foto = ""; save(); render(); },
+  setEmpf(el) { S.empfehlung = el.dataset.v; save(); render(); },
+  async pdf() {
+    if (!window.jspdf) { toast("Der PDF-Baustein konnte nicht geladen werden."); return; }
+    const doc = buildPdf();
+    await saveFile(`Kassenpruefbericht-${slug(S.verein.name)}-${S.verein.jahr}.pdf`, doc.output("arraybuffer"));
+  },
+  copyBericht() { copyText(berichtText()); },
+  exportFile() { saveFile(`Pruefpilot-${slug(S.verein.name)}-${S.verein.jahr}.json`, JSON.stringify(S, null, 1)); },
+  newAudit(el) {
+    if (!newArmed) { newArmed = true; const b = $("#newBtn"); b.textContent = "Wirklich leeren?"; b.classList.add("danger"); setTimeout(() => { newArmed = false; b.textContent = "Neue Prüfung"; b.classList.remove("danger"); }, 4000); if (el.id !== "newBtn") toast("Zum Bestätigen oben auf »Wirklich leeren?« klicken."); return; }
+    newArmed = false; $("#newBtn").textContent = "Neue Prüfung"; $("#newBtn").classList.remove("danger");
+    S = leer(); step = "vorbereiten"; save(); render(); toast("Neue, leere Prüfung angelegt");
+  }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.act]; if (fn) fn(el);
+});
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (el.dataset.bind) {
+    let v = el.value;
+    if (el.dataset.type === "money") { v = parseMoney(v); el.value = moneyInput(v); }
+    else if (el.dataset.type === "int") v = parseInt(v, 10) || 0;
+    setPath(S, el.dataset.bind, v);
+    if (el.dataset.bind.startsWith("verein.")) { const ta = $("#anfText"); if (ta) ta.value = anforderungsText(); }
+    save(); renderNav();
+    if (el.tagName === "SELECT") render();
+    return;
+  }
+  if (el.dataset.import && el.files[0]) {
+    const konto = el.dataset.import, file = el.files[0];
+    try {
+      let text = await file.text();
+      if (text.includes("\uFFFD")) { const buf = await file.arrayBuffer(); text = new TextDecoder("windows-1252").decode(buf); }
+      const list = importBuchungen(text, konto);
+      S[konto].buchungen = list; S[konto].quelle = file.name;
+      save(); render(); toast(`${list.length} Buchungen aus ${file.name} übernommen`);
+    } catch (err) { toast(err.message || "Die Datei konnte nicht gelesen werden."); }
+    return;
+  }
+  if (el.dataset.foto && el.files[0]) {
+    try {
+      const url = await shrinkImage(el.files[0]);
+      const f = S.feststellungen.find(f => f.id === el.dataset.foto); if (f) f.foto = url;
+      save(); render();
+    } catch (err) { toast("Das Foto konnte nicht gelesen werden."); }
+    return;
+  }
+  if (el.id === "importFile" && el.files[0]) {
+    try {
+      const data = JSON.parse(await el.files[0].text());
+      if (data.v !== 1 || !data.verein) throw new Error();
+      S = data; step = "vorbereiten"; save(); render(); toast("Prüfungsdatei geöffnet");
+    } catch (err) { toast("Das ist keine gültige Prüfpilot-Datei."); }
+    el.value = "";
+  }
+});
+function shrinkImage(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const s = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.72)); };
+      img.onerror = rej; img.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+render();
+</script>
