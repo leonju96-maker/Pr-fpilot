@@ -4,13 +4,15 @@ Prototyp einer Web-App, die ehrenamtliche Kassenprüfer Schritt für Schritt dur
 
 ## Funktionen
 
-1. **Vorbereiten** – Vereinsdaten, Status der Unterlagen, Anforderungstext an den Kassierer
-2. **Importieren** – Kontoumsätze und Kassenbuch als CSV oder Excel (.xlsx, .xls, .ods; Spalten und Überschriftenzeile werden automatisch erkannt), Papier-Modus, Unterlagenpaket des Kassierers übernehmen
-3. **Abstimmen** – 11 automatische Abgleiche zwischen Vorjahr, Buchungen, Kassenbericht und gezählter Kasse
-4. **Stichprobe** – risikoorientierte Auswahl (hohe/runde Ausgaben, Barabhebungen, Zahlungen an Vorstand, ohne Verwendungszweck) plus Zufallsauswahl mit Startwert
-5. **Checkliste** – 14 Fragen mit Erklärungen in Alltagssprache
+1. **Vorbereiten** – Vereinsdaten, Satzungs-Check (Prüfungsumfang, Wertgrenze, Vorstandsvergütung, Vier-Augen-Prinzip), Ablauf der Prüfung, Unabhängigkeits-Warnung, Rechte/Pflichten/Haftung, Status der Unterlagen, Anforderungstext an den Kassierer
+2. **Importieren** – Kontoumsätze und Kassenbuch als CSV oder Excel (.xlsx, .xls, .ods; Spalten und Überschriftenzeile werden automatisch erkannt), Papier-Modus, Unterlagenpaket des Kassierers übernehmen, Zählprotokoll der Barkasse
+3. **Abstimmen** – 11 automatische Abgleiche zwischen Vorjahr, Buchungen, Kassenbericht und gezählter Kasse, Plausibilität der Mitgliedsbeiträge
+4. **Stichprobe** – risikoorientierte Auswahl (hohe/runde Ausgaben, Ausgaben über/knapp unter der Wertgrenze, Barabhebungen, Zahlungen und Vergütungen an Vorstand, ohne Verwendungszweck) plus Zufallsauswahl mit Startwert; Ausweitung nach Mängeln; Übersicht der Zahlungen je Vorstandsmitglied
+5. **Checkliste** – 23 Fragen mit Erklärungen in Alltagssprache (inkl. Mitgliedsbeiträge, Wirtschaftlichkeit, Forderungen/Verbindlichkeiten, Vermögen, Zahlungsfähigkeit, Kassenbericht)
 6. **Feststellungen** – mit Gewicht, Empfehlung und Belegfoto
-7. **Bericht** – PDF mit Unterschriftsfeldern (jsPDF)
+7. **Bericht** – Aufbau nach dem üblichen Muster eines Kassenprüfungsberichts, Empfehlung inkl. Teilentlastung, PDF mit Unterschriftsfeldern und Zählprotokoll (jsPDF), Sprechzettel für die Mitgliederversammlung
+
+Fachliche Grundlage u. a.: [Vereinswelt – Kassenprüfer im Verein: Rechte, Pflichten und Haftung](https://www.vereinswelt.de/finanzen/kassenpruefung/kassenpruefer/) (Stand 20.02.2026).
 
 ## Kassierer-Ansicht
 
