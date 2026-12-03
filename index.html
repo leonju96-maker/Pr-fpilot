@@ -202,6 +202,10 @@ details.why p{font-size:.86rem;color:var(--muted);margin-top:6px;max-width:70ch}
   .bg-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.scan-item{border-top:1px solid var(--line);padding:12px 0 4px}
+.scan-item h4{margin:0;font-size:15px}
+.scan-list{margin:6px 0 4px 18px;padding:0;display:grid;gap:6px;font-size:14px;overflow-wrap:anywhere}
+.vj-item{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -343,14 +347,15 @@ const CHECKLISTE = [
 const REGELN_INFO = {
   hoch: "Hoher Betrag", rund: "Runder Betrag", bar: "Barabhebung / Bargeld", vorstand: "Zahlung an Vorstand",
   ohneZweck: "Ohne Verwendungszweck", zufall: "Zufallsauswahl", grenze: "Über Wertgrenze: Beschluss?",
-  knapp: "Knapp unter Wertgrenze", verguetung: "Vergütung an Vorstand: Satzung?", erweitert: "Prüfung ausgeweitet"
+  knapp: "Knapp unter Wertgrenze", verguetung: "Vergütung an Vorstand: Satzung?", erweitert: "Prüfung ausgeweitet",
+  doppelt: "Mögliche Doppelzahlung", kassierer: "Zahlung an Kassierer selbst"
 };
 function defaults() {
   return {
-    satzung: { paragraf: "", umfang: "", wertgrenze: null, verguetung: "", vierAugen: "" },
+    satzung: { paragraf: "", umfang: "", wertgrenze: null, verguetung: "", vierAugen: "", anzahl: "" },
     rahmen: { ort: "", beginn: "", ende: "", teilnehmer: "", wahl: "", software: "", kommissarisch: false, intensiv: "", sonstiges: "", einschraenkung: "" },
     zaehl: {}, zaehlInfo: "", beitraege: { gruppen: [], stichwort: "beitr" }, extra: [],
-    plan: {}, sollIst: { basis: "plan", pct: 20, abs: 20000 }
+    plan: {}, sollIst: { basis: "plan", pct: 20, abs: 20000 }, vorjahrFs: []
   };
 }
 function migrate(s) {
@@ -380,27 +385,30 @@ function beispiel() {
     b("2025-06-30", "Kai Brenner", "Auslagen Sommerfest", -246.9),
     b("2025-07-15", "Mitglieder (Sammellastschrift)", "Mitgliedsbeiträge Q3 2025", 4690),
     b("2025-07-20", "Getränke Hahn", "RE 7781 Sommerfest Getränke", -892.35),
+    b("2025-07-29", "Getränke Hahn", "RE 7781 Sommerfest Getränke", -892.35),
     b("2025-08-05", "TSV Grünwiesen Kasse", "Bareinzahlung Sommerfest", 1350),
     b("2025-09-12", "Stadtwerke Grünwiesen", "Strom Vereinsheim Abschlag", -614.22),
     b("2025-10-15", "Mitglieder (Sammellastschrift)", "Mitgliedsbeiträge Q4 2025", 4655),
     b("2025-10-28", "Elektro Vogt", "RE 1093 Reparatur Flutlicht", -1785),
     b("2025-11-03", "Geldautomat Hauptstr.", "Barabhebung", -300),
+    b("2025-12-02", "Lena Ostrowski", "Übungsleiterpauschale H2 2025", -2000),
     b("2025-11-20", "Sabine Roth", "Erstattung Porto Einladungen MV", -42.6),
     b("2025-12-01", "Gasthaus Linde", "Weihnachtsfeier", -1100),
     b("2025-12-15", "Jonas Feld", "Aufwandsentschädigung Vorstand 2025", -720),
     b("2025-12-30", "Sparkasse Grünwiesen", "Kontoführung 2025", -118.8),
     b("2025-12-31", "Sparkasse Grünwiesen", "Zinsen", 3.12)
   ];
+  const kb = (nr, ...a) => ({ ...b(...a), beleg: String(nr) });
   const kasse = [
-    b("2025-02-03", "Bank", "Abhebung vom Vereinskonto (Barabhebung)", 500),
-    b("2025-02-10", "Schiedsrichter Kreisliga", "Schiedsrichtergeld 3 Spiele", -120),
-    b("2025-03-05", "Schreibwaren Kunz", "Büromaterial", -38.9),
-    b("2025-06-28", "Sommerfest", "Einnahmen Kuchen und Getränke", 1642.5),
-    b("2025-06-29", "Metzgerei Ahrens", "Grillgut Sommerfest", -214.3),
-    b("2025-08-05", "Bank", "Einzahlung Kasse auf Vereinskonto", -1350),
-    b("2025-11-03", "Bank", "Abhebung vom Vereinskonto (Barabhebung)", 300),
-    b("2025-11-15", "Schiedsrichter Kreisliga", "Schiedsrichtergeld 4 Spiele", -160),
-    b("2025-12-01", "Spielwaren Funke", "Nikolausgeschenke Jugend", -233.2)
+    kb(1, "2025-02-03", "Bank", "Abhebung vom Vereinskonto (Barabhebung)", 500),
+    kb(2, "2025-02-10", "Schiedsrichter Kreisliga", "Schiedsrichtergeld 3 Spiele", -120),
+    kb(3, "2025-03-05", "Schreibwaren Kunz", "Büromaterial", -38.9),
+    kb(4, "2025-06-28", "Sommerfest", "Einnahmen Kuchen und Getränke", 1642.5),
+    kb(5, "2025-06-29", "Metzgerei Ahrens", "Grillgut Sommerfest", -214.3),
+    kb(7, "2025-08-05", "Bank", "Einzahlung Kasse auf Vereinskonto", -1350),
+    kb(8, "2025-11-03", "Bank", "Abhebung vom Vereinskonto (Barabhebung)", 300),
+    kb(9, "2025-11-15", "Schiedsrichter Kreisliga", "Schiedsrichtergeld 4 Spiele", -160),
+    kb(10, "2025-12-01", "Spielwaren Funke", "Nikolausgeschenke Jugend", -233.2)
   ];
   const bankAnf = 1248015, kasseAnf = 28640;
   const bankEnd = bankAnf + sum(bank, x => x.betrag);
@@ -427,7 +435,11 @@ function beispiel() {
     ],
     empfehlung: "",
     auflagen: "",
-    satzung: { paragraf: "§ 19", umfang: "ja", wertgrenze: 150000, verguetung: "nein", vierAugen: "nein" },
+    satzung: { paragraf: "§ 19", umfang: "ja", wertgrenze: 150000, verguetung: "nein", vierAugen: "nein", anzahl: "2" },
+    vorjahrFs: [
+      { id: uid(), titel: "Kassenbuch nicht zeitnah geführt", empfehlung: "Barbelege spätestens im Folgemonat erfassen.", status: "behoben", notiz: "Einträge 2025 sind zeitnah erfasst." },
+      { id: uid(), titel: "Doppel der Zuwendungsbestätigungen fehlen", empfehlung: "Doppel jeder Zuwendungsbestätigung zu den Unterlagen nehmen.", status: "offen", notiz: "Auch für 2025 wurden keine Doppel vorgelegt." }
+    ],
     rahmen: { ort: "Vereinsheim, Sportplatzweg 3", beginn: "10:00", ende: "14:30", teilnehmer: "Marta Klein und Tobias Wendt (Kassenprüfer), Sabine Roth (Kassiererin), Kai Brenner (1. Vorsitzender)",
       wahl: "Marta Klein wurde auf der Mitgliederversammlung 2024 zur Kassenprüferin gewählt, Tobias Wendt auf der Mitgliederversammlung 2025.", software: "Kassenbuch in Excel, Vereinskonto bei der Sparkasse Grünwiesen mit Online-Banking", kommissarisch: false, intensiv: "", sonstiges: "", einschraenkung: "" },
     zaehl: { 5000: 5, 2000: 10, 1000: 8, 500: 6, 200: 7, 100: 6, 50: 5 }, zaehlInfo: "21.02.2026, 10:20 Uhr, im Beisein von Sabine Roth",
@@ -435,7 +447,7 @@ function beispiel() {
     extra: [],
     plan: Object.fromEntries(Object.entries({
       "e-beitrag": [1950000, 1870000], "e-spende": [150000, 80000], "e-zuschuss": [240000, 240000], "e-veranst": [150000, 148000], "e-sonst": [0, 290],
-      "a-personal": [200000, 120000], "a-verwaltung": [25000, 23000], "a-verband": [110000, 109000], "a-miete": [190000, 181000],
+      "a-personal": [400000, 380000], "a-verwaltung": [25000, 23000], "a-verband": [110000, 109000], "a-miete": [190000, 181000],
       "a-instand": [50000, 42000], "a-veranst": [250000, 231000], "a-sport": [180000, 165000], "a-sonst": [0, 0]
     }).map(([k, [pl, vj]]) => [k, { plan: pl, vorjahr: vj }])),
     sollIst: { basis: "plan", pct: 20, abs: 20000 }
@@ -545,6 +557,7 @@ const VERG_RE = /pauschal|entsch(ä|ae)dig|verg(ü|ue)t|honorar|aufwand|gehalt|l
 function stichprobeVorschlag() {
   const R = S.regeln, G = Number(S.satzung?.wertgrenze) || 0;
   const out = [];
+  const dopp = new Set(doppelzahlungen().flatMap(d => d.ids));
   const all = alleBuchungen().filter(x => !x.umbuchung || /barabhebung/i.test(x.text + x.name));
   for (const x of all) {
     const g = [];
@@ -556,6 +569,8 @@ function stichprobeVorschlag() {
     if (/barabhebung|geldautomat|bargeld/i.test(x.text + " " + x.name) && x.konto === "Bank") g.push("bar");
     if (aus && istVorstand(x)) { g.push("vorstand"); if (S.satzung?.verguetung !== "ja" && VERG_RE.test(x.text)) g.push("verguetung"); }
     if ((x.text || "").trim().length < 4) g.push("ohneZweck");
+    if (aus && istKassierer(x)) g.push("kassierer");
+    if (dopp.has(x.id)) g.push("doppelt");
     if (g.length) out.push({ id: x.id, g });
   }
   const chosen = new Set(out.map(o => o.id));
@@ -601,6 +616,86 @@ function sollIst() {
   });
   return { rows, hasBasis, basisKey, flagged: rows.filter(r => r.flag) };
 }
+
+/* ---------- Auffälligkeits-Scan ---------- */
+const normName = n => (n || "").trim().toLowerCase().replace(/\s+/g, " ");
+function istKassierer(x) { const k = normName(S.verein.kassierer); return k.length > 2 && normName(x.name).includes(k); }
+const tageZw = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
+function doppelzahlungen() {
+  const aus = alleBuchungen().filter(x => x.betrag < 0 && !x.umbuchung).sort((a, b) => a.datum.localeCompare(b.datum));
+  const out = [], used = new Set();
+  for (let i = 0; i < aus.length; i++) for (let j = i + 1; j < aus.length; j++) {
+    const a = aus[i], b = aus[j];
+    if (tageZw(a.datum, b.datum) > 45) break;
+    if (used.has(b.id) || a.betrag !== b.betrag) continue;
+    const gleicherName = normName(a.name) && normName(a.name) === normName(b.name);
+    const gleicherText = (a.text || "").trim().length > 5 && normName(a.text) === normName(b.text);
+    if (gleicherName || gleicherText) { out.push({ ids: [a.id, b.id], a, b }); used.add(b.id); }
+  }
+  return out;
+}
+function belegLuecken() {
+  const out = [];
+  for (const [konto, name] of [["bank", "Bank"], ["kasse", "Kasse"]]) {
+    const nrs = S[konto].buchungen.map(x => parseInt(String(x.beleg || "").match(/(\d+)\s*$/)?.[1], 10)).filter(n => Number.isFinite(n));
+    if (nrs.length < 3) continue;
+    const set = new Set(nrs), min = Math.min(...nrs), max = Math.max(...nrs);
+    const fehlt = []; for (let n = min; n <= max && fehlt.length < 50; n++) if (!set.has(n)) fehlt.push(n);
+    const doppelt = [...new Set(nrs.filter((n, i) => nrs.indexOf(n) !== i))];
+    if (fehlt.length || doppelt.length) out.push({ konto: name, min, max, fehlt, doppelt });
+  }
+  return out;
+}
+function osterSonntag(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mon = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(y, mon - 1, tag);
+}
+function feiertag(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const fix = { "1-1": "Neujahr", "5-1": "Tag der Arbeit", "10-3": "Tag der Deutschen Einheit", "12-25": "1. Weihnachtstag", "12-26": "2. Weihnachtstag" };
+  if (fix[m + "-" + d]) return fix[m + "-" + d];
+  const diff = Math.round((Date.UTC(y, m - 1, d) - osterSonntag(y)) / 864e5);
+  return { "-2": "Karfreitag", "1": "Ostermontag", "39": "Christi Himmelfahrt", "50": "Pfingstmontag" }[diff] || "";
+}
+function wochenendBuchungen() {
+  return alleBuchungen().filter(x => x.betrag < 0 && !x.umbuchung && /^\d{4}-\d{2}-\d{2}$/.test(x.datum)).map(x => {
+    const [y, m, d] = x.datum.split("-").map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const ft = feiertag(x.datum);
+    return { x, grund: ft || (wd === 0 ? "Sonntag" : wd === 6 ? "Samstag" : "") };
+  }).filter(r => r.grund);
+}
+function auffaelligkeiten() {
+  return { dopp: doppelzahlungen(), luecken: belegLuecken(), kass: alleBuchungen().filter(x => x.betrag < 0 && !x.umbuchung && istKassierer(x)), we: wochenendBuchungen() };
+}
+
+/* ---------- Pauschalen (§ 3 Nr. 26 / 26a EStG) ---------- */
+// Ab 2026: Übungsleiter 3.300 €, Ehrenamt 960 € (Steueränderungsgesetz 2025). Bis 2025: 3.000 € / 840 €.
+const pauschGrenzen = jahr => (Number(jahr) || new Date().getFullYear()) >= 2026 ? { ul: 330000, ea: 96000 } : { ul: 300000, ea: 84000 };
+const UL_RE = /(ü|ue)bungsleit|trainer|(ü|ue)l-pausch|betreuer|chorleit|dirigent/i;
+function pauschalen() {
+  const G = pauschGrenzen(S.verein.jahr), m = new Map();
+  for (const x of alleBuchungen()) {
+    if (x.betrag >= 0 || x.umbuchung || !normName(x.name)) continue;
+    const t = x.text || "";
+    const art = UL_RE.test(t) ? "ul" : VERG_RE.test(t) ? "ea" : null;
+    if (!art) continue;
+    const k = normName(x.name);
+    const r = m.get(k) || { name: x.name.trim(), ul: 0, ea: 0, ids: [] };
+    r[art] += -x.betrag; r.ids.push(x.id); m.set(k, r);
+  }
+  return [...m.values()].map(r => {
+    const vorstand = istVorstand({ name: r.name });
+    const ueber = r.ul > G.ul || r.ea > G.ea;
+    const knapp = !ueber && (r.ul > G.ul * 0.8 || r.ea > G.ea * 0.8);
+    const satzung = vorstand && r.ea > 0 && S.satzung.verguetung !== "ja";
+    return { ...r, vorstand, ueber, knapp, satzung, status: ueber || satzung ? "bad" : knapp ? "warn" : "ok" };
+  });
+}
+
+/* ---------- Besetzung ---------- */
+function besetzungFehlt() { return S.satzung.anzahl === "2" && [S.verein.pruefer1, S.verein.pruefer2].filter(p => (p || "").trim()).length < 2; }
 const zaehlSumme = () => sum(DENOMS, d => d * (Number(S.zaehl?.[d]) || 0));
 const zaehlAktiv = () => DENOMS.some(d => Number(S.zaehl?.[d]) > 0);
 function beitragsCheck() {
@@ -628,7 +723,7 @@ function empfehlungVorschlag() {
   const diffs = abstimmung().filter(c => c.status === "bad").length;
   const wes = S.feststellungen.filter(f => f.schwere === "wesentlich").length;
   if (wes > 0) return "teil";
-  if (diffs > 0 || S.feststellungen.length) return "auflagen";
+  if (diffs > 0 || S.feststellungen.length || (S.vorjahrFs || []).some(f => f.status === "offen")) return "auflagen";
   return "uneingeschraenkt";
 }
 
@@ -695,11 +790,13 @@ function viewVorbereiten() {
     <div class="grid3">${inp("verein.pruefer1", "Kassenprüfer/in 1")}${inp("verein.pruefer2", "Kassenprüfer/in 2")}${inp("verein.kassierer", "Kassierer/in")}</div>
     <div class="field"><label for="f-verein-vorstand">Vorstandsmitglieder (durch Komma getrennt)</label><input type="text" id="f-verein-vorstand" data-bind="verein.vorstand" value="${esc(v.vorstand)}">
     <span class="hint">Zahlungen an diese Personen markiert Prüfpilot automatisch für die Stichprobe.</span></div>
+    ${besetzungHtml()}
     ${unabhaengigkeit().length ? `<div class="banner bad"><span><b>Unabhängigkeit prüfen:</b> ${esc(unabhaengigkeit().join(", "))} ist zugleich als Vorstand oder Kassierer eingetragen. Kassenprüfer sollten weder dem Vorstand angehören noch selbst an der Kassenführung beteiligt sein.</span></div>` : ""}
   </section>
   <section class="panel"><h3>Satzung und Auftrag</h3>
     <p class="hint">Eine Kassenprüfung ist gesetzlich nicht vorgeschrieben. Ihre Aufgaben ergeben sich aus der Satzung oder der Vereinspraxis. Diese Angaben steuern Stichprobe und Bericht.</p>
     <div class="grid2">${inp("satzung.paragraf", "Regelung zur Kassenprüfung in der Satzung", { ph: "z. B. § 19" })}${inp("satzung.wertgrenze", "Ausgaben ohne Vorstandsbeschluss bis (Wertgrenze)", { money: 1 })}</div>
+    ${segQ("satzung.anzahl", "Wie viele Kassenprüfer schreibt die Satzung vor?", [["1", "Einen"], ["2", "Zwei"], ["unklar", "Nicht geregelt"]])}
     ${segQ("satzung.umfang", "Regelt die Satzung den Prüfungsumfang?", [["ja", "Ja"], ["nein", "Nein"]])}
     ${S.satzung.umfang === "nein" ? `<p class="hint">Dann können Sie sich an § 317 HGB orientieren: Wesentliche Unrichtigkeiten und Verstöße gegen Buchführungs- oder Steuerregeln dürfen nicht verschwiegen werden und sind zu benennen.</p>` : ""}
     ${segQ("satzung.verguetung", "Erlaubt die Satzung Vergütungen oder Aufwandsentschädigungen für den Vorstand?", [["ja", "Ja"], ["nein", "Nein"], ["unklar", "Unklar"]])}
@@ -735,6 +832,14 @@ function viewVorbereiten() {
     <p class="hint">Das Paket öffnen Sie oben mit »Datei öffnen« oder im Schritt »Importieren«.</p>
   </section>`;
 }
+function besetzungHtml() {
+  if (!besetzungFehlt()) return "";
+  return `<div class="banner bad" id="besetzung"><div><b>Nur ein Kassenprüfer eingetragen:</b> Die Satzung schreibt zwei Prüfer vor. Eine Prüfung durch nur einen Prüfer ist angreifbar, die Entlastung kann deshalb angefochten werden. Ihre Möglichkeiten:
+    <ul style="margin:6px 0 0 18px"><li>Der Vorstand ernennt einen <b>kommissarischen</b> zweiten Prüfer (Häkchen unter »Ablauf der Prüfung«). Die Mitgliederversammlung bestätigt das.</li>
+    <li>Die Mitgliederversammlung wählt vor dem Bericht einen <b>Ersatzprüfer</b>, der die Prüfung nachholt.</li>
+    <li>Sie prüfen allein und legen das im Bericht <b>offen</b>. Die Versammlung entscheidet dann, ob ihr das genügt.</li></ul>
+    ${S.rahmen.kommissarisch ? "" : `<button class="btn small" data-act="fsBesetzung" style="margin-top:8px">Im Bericht offenlegen</button>`}</div></div>`;
+}
 function anforderungsText() {
   const v = S.verein;
   const fehlend = UNTERLAGEN.filter(([k]) => S.unterlagen[k] !== "erhalten");
@@ -756,8 +861,9 @@ ${[v.pruefer1, v.pruefer2].filter(Boolean).join(" und ") || "[Kassenprüfer]"}`;
 function buchTable(konto) {
   const list = S[konto].buchungen;
   if (!list.length) return `<p class="empty">Noch keine Buchungen importiert.</p>`;
-  return `<div class="tbl-wrap max-h"><table><thead><tr><th>Datum</th><th>Name</th><th>Verwendungszweck</th><th class="r">Betrag</th><th title="Geldbewegung zwischen Bank und Kasse">Umbuchung</th></tr></thead><tbody>
-    ${list.map(x => `<tr><td class="mono">${esc(dDE(x.datum))}</td><td>${esc(x.name)}</td><td>${x.text ? esc(x.text) : '<span class="chip warn">fehlt</span>'}</td>
+  const bl = list.some(x => x.beleg);
+  return `<div class="tbl-wrap max-h"><table><thead><tr>${bl ? "<th>Beleg</th>" : ""}<th>Datum</th><th>Name</th><th>Verwendungszweck</th><th class="r">Betrag</th><th title="Geldbewegung zwischen Bank und Kasse">Umbuchung</th></tr></thead><tbody>
+    ${list.map(x => `<tr>${bl ? `<td class="mono">${esc(x.beleg || "")}</td>` : ""}<td class="mono">${esc(dDE(x.datum))}</td><td>${esc(x.name)}</td><td>${x.text ? esc(x.text) : '<span class="chip warn">fehlt</span>'}</td>
       <td class="amt ${x.betrag < 0 ? "neg" : ""}">${eur(x.betrag)}</td>
       <td><input type="checkbox" aria-label="Umbuchung" data-act="toggleUmb" data-konto="${konto}" data-id="${x.id}" ${x.umbuchung ? "checked" : ""}></td></tr>`).join("")}
   </tbody></table></div>`;
@@ -864,6 +970,8 @@ function viewStichprobe() {
     <p class="hint">Immer ausgewählt: hohe und runde Ausgaben (ab 100 €), Ausgaben über oder knapp unter der Wertgrenze der Satzung${S.satzung.wertgrenze ? ` (${eur(S.satzung.wertgrenze)})` : ""}, Barabhebungen, Zahlungen an Vorstandsmitglieder, Buchungen ohne Verwendungszweck. Finden Sie einen Mangel, weiten Sie die Prüfung mit einem Klick auf alle Buchungen desselben Empfängers aus. Der Startwert macht die Zufallsauswahl nachvollziehbar und steht im Bericht. ${sp.length} von ${n} Buchungen ausgewählt.</p>
     <div class="row"><button class="btn small" data-act="rerender">Auswahl aktualisieren</button><button class="btn small" data-act="newSeed">Neue Zufallsauswahl</button>${S.extra.length ? `<button class="btn small" data-act="extraReset">Ausweitung zurücknehmen (${S.extra.length})</button>` : ""}</div>
   </section>
+  ${scanHtml()}
+  ${pauschalHtml()}
   ${vorstandNamen().length ? `<section class="panel"><h3>Zahlungen an Vorstandsmitglieder</h3>
     <p class="hint">${S.satzung.verguetung === "ja" ? "Die Satzung erlaubt Vergütungen für den Vorstand. Prüfen Sie, ob Höhe und Beschluss dazu passen." : S.satzung.verguetung === "nein" ? "Die Satzung erlaubt keine Vergütung des Vorstands. Zahlungen mit Vergütungsbezug sind ein Mangel, den Sie melden müssen, sonst haften Sie unter Umständen selbst." : "Klären Sie im Schritt »Vorbereiten«, ob die Satzung Vergütungen für den Vorstand erlaubt."}</p>
     <div class="tbl-wrap"><table><thead><tr><th>Vorstandsmitglied</th><th class="r">Zahlungen</th><th class="r">Summe</th><th class="r">davon mit Vergütungsbezug</th></tr></thead><tbody>
@@ -932,6 +1040,54 @@ function gleicheEmpfaenger(x) {
   const inSp = new Set(stichprobeVorschlag().map(s => s.id));
   return alleBuchungen().filter(y => !y.umbuchung && y.id !== x.id && (y.name || "").trim().toLowerCase() === n && !inSp.has(y.id));
 }
+function scanHtml() {
+  const F = auffaelligkeiten(), inSp = new Set(stichprobeVorschlag().map(s => s.id));
+  const n = F.dopp.length + F.luecken.length + F.kass.length + F.we.length;
+  const zeile = x => `<span class="mono hint">${esc(dDE(x.datum))} · ${x.konto}${x.beleg ? " · Beleg " + esc(x.beleg) : ""}</span> ${esc(x.name || "–")}, ${esc(x.text || "ohne Verwendungszweck")} <b class="neg">${eur(x.betrag)}</b>`;
+  const block = (titel, erkl, inner, aktion) => `<div class="scan-item"><div class="panel-h"><h4>${titel}</h4>${aktion || ""}</div><p class="hint">${erkl}</p>${inner}</div>`;
+  const spBtn = (ids, key) => { const offen = ids.filter(id => !inSp.has(id)); return offen.length ? `<button class="btn small" data-act="scanSp" data-ids="${offen.join(",")}">${offen.length} in Stichprobe</button>` : '<span class="chip ok">in Stichprobe</span>'; };
+  const fsBtn = k => `<button class="btn small" data-act="scanFs" data-k="${k}">Als Feststellung</button>`;
+  const parts = [];
+  if (F.dopp.length) parts.push(block(`Mögliche Doppelzahlungen (${F.dopp.length})`, "Gleicher Betrag an denselben Empfänger oder mit demselben Verwendungszweck innerhalb weniger Wochen. Lassen Sie sich zeigen, dass es zwei verschiedene Rechnungen gibt.",
+    `<ul class="scan-list">${F.dopp.map(d => `<li>${zeile(d.a)}<br>${zeile(d.b)}</li>`).join("")}</ul>`, `<span class="row">${fsBtn("dopp")}</span>`));
+  if (F.luecken.length) parts.push(block("Lücken in der Belegnummerierung", "Fortlaufende Belegnummern zeigen, ob Belege fehlen oder nachträglich eingefügt wurden. Fragen Sie nach jeder fehlenden Nummer.",
+    `<ul class="scan-list">${F.luecken.map(l => `<li><b>${l.konto}</b>, Belege ${l.min} bis ${l.max}: ${l.fehlt.length ? `es fehlt ${l.fehlt.length === 1 ? "Nr." : "Nr."} ${l.fehlt.join(", ")}` : ""}${l.fehlt.length && l.doppelt.length ? "; " : ""}${l.doppelt.length ? `doppelt vergeben: ${l.doppelt.join(", ")}` : ""}</li>`).join("")}</ul>`, fsBtn("luecken")));
+  if (F.kass.length) parts.push(block(`Zahlungen an den Kassierer selbst (${F.kass.length})`, "Wer die Kasse führt, sollte sich nicht selbst Geld auszahlen, ohne dass ein zweites Vorstandsmitglied freigibt. Prüfen Sie Beleg und Freigabe.",
+    `<ul class="scan-list">${F.kass.map(x => `<li>${zeile(x)}</li>`).join("")}</ul>`, spBtn(F.kass.map(x => x.id))));
+  if (F.we.length) parts.push(block(`Ausgaben an Wochenenden und Feiertagen (${F.we.length})`, "Das ist nicht falsch, etwa bei Vereinsfesten. Ungewöhnlich sind aber Ausgaben an solchen Tagen ohne erkennbaren Anlass.",
+    `<ul class="scan-list">${F.we.map(r => `<li><span class="chip neutral">${esc(r.grund)}</span> ${zeile(r.x)}</li>`).join("")}</ul>`, spBtn(F.we.map(r => r.x.id))));
+  return `<section class="panel"><div class="panel-h"><h3>Auffälligkeits-Scan</h3><span class="chip ${n ? "warn" : "ok"}">${n ? n + " Hinweis" + (n > 1 ? "e" : "") : "unauffällig"}</span></div>
+    <p class="hint">Prüfpilot sucht nach typischen Mustern, die auf Fehler oder Unregelmäßigkeiten hindeuten können. Ein Treffer ist kein Beweis, sondern ein Anlass zum Nachfragen. Doppelzahlungen und Zahlungen an den Kassierer kommen automatisch in die Stichprobe.</p>
+    ${parts.join("") || '<p class="empty">Keine Auffälligkeiten gefunden.</p>'}
+    ${F.luecken.length || alleBuchungen().some(x => x.beleg) ? "" : '<p class="hint">Tipp: Enthält das Kassenbuch eine Spalte »Beleg« oder »Belegnr.«, prüft Prüfpilot auch die fortlaufende Nummerierung.</p>'}</section>`;
+}
+function pauschalHtml() {
+  const P = pauschalen(), G = pauschGrenzen(S.verein.jahr), j = S.verein.jahr || "";
+  if (!P.length) return "";
+  const zelle = (v, g) => v ? `<td class="amt ${v > g ? "neg" : ""}">${eur(v)}<div class="hint">${Math.round(v / g * 100)} % von ${eur(g)}</div></td>` : '<td class="amt">–</td>';
+  return `<section class="panel"><h3>Übungsleiter- und Ehrenamtspauschale</h3>
+    <p class="hint">Für ${esc(j)} sind steuer- und sozialversicherungsfrei: <b>${eur(G.ul)}</b> für Übungsleiter, Trainer und Betreuer (§ 3 Nr. 26 EStG) und <b>${eur(G.ea)}</b> für sonstiges Ehrenamt (§ 3 Nr. 26a EStG)${Number(j) >= 2026 ? ", seit 2026 erhöht" : ". Ab 2026 gelten 3.300 € und 960 €"}. Was darüber liegt, muss der Verein als Lohn oder Minijob abrechnen. Die Freibeträge gelten je Person für alle Vereine zusammen. Der Verein sollte sich deshalb schriftlich bestätigen lassen, dass sie nicht schon anderswo genutzt werden. Für Vorstandsmitglieder ist die Ehrenamtspauschale nur erlaubt, wenn die Satzung eine Vergütung zulässt.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Person</th><th class="r">Übungsleiter</th><th class="r">Ehrenamt</th><th>Ergebnis</th></tr></thead><tbody>
+    ${P.map(r => `<tr><td>${esc(r.name)}${r.vorstand ? ' <span class="chip neutral">Vorstand</span>' : ""}<div class="hint">${r.ids.length} Zahlung${r.ids.length > 1 ? "en" : ""}</div></td>${zelle(r.ul, G.ul)}${zelle(r.ea, G.ea)}
+      <td><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">${r.ueber ? '<span class="chip bad">über Freibetrag</span>' : r.knapp ? '<span class="chip warn">knapp darunter</span>' : '<span class="chip ok">im Rahmen</span>'}${r.satzung ? `<span class="chip bad">Satzung: ${S.satzung.verguetung === "nein" ? "keine Vergütung" : "ungeklärt"}</span>` : ""}
+      ${r.status === "bad" && !KASSIERER ? `<button class="btn small" data-act="pauschFs" data-k="${esc(normName(r.name))}">Als Feststellung</button>` : ""}</div></td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="hint">Erkannt werden Zahlungen mit Stichworten wie »Übungsleiter«, »Trainer«, »Pauschale« oder »Aufwandsentschädigung« im Verwendungszweck. Pauschalen, die bar oder unter anderem Text ausgezahlt wurden, fehlen hier.</p></section>`;
+}
+function vorjahrFsHtml() {
+  const L = S.vorjahrFs || [];
+  const ST = [["behoben", "Behoben", "s-ok"], ["teilweise", "Teilweise", "s-open"], ["offen", "Weiter offen", "s-bad"]];
+  return `<section class="panel"><div class="panel-h"><h3>Feststellungen aus dem Vorjahr</h3><span class="row"><label class="btn small file-btn">Aus Vorjahresdatei laden<input type="file" accept=".json,application/json" data-vjfs="1"></label><button class="btn small" data-act="vjAdd">Punkt hinzufügen</button></span></div>
+    <p class="hint">Hat der Vorstand umgesetzt, was die Prüfer im letzten Jahr beanstandet haben? Laden Sie die Prüfpilot-Datei des Vorjahres oder tragen Sie die Punkte aus dem alten Bericht ein. Das Ergebnis erscheint im Prüfbericht. Bleibt ein Punkt offen, empfiehlt Prüfpilot mindestens eine Entlastung mit Auflagen.</p>
+    ${L.length ? L.map((f, i) => `<div class="vj-item">
+      <div class="grid2"><div class="field"><label for="vjt-${f.id}">Feststellung im Vorjahr</label><input type="text" id="vjt-${f.id}" data-bind="vorjahrFs.${i}.titel" value="${esc(f.titel)}"></div>
+      <div class="field"><label for="vjn-${f.id}">Stand heute</label><input type="text" id="vjn-${f.id}" data-bind="vorjahrFs.${i}.notiz" value="${esc(f.notiz || "")}" placeholder="z. B. seit Mai 2025 umgesetzt"></div></div>
+      ${f.empfehlung ? `<p class="hint">Damalige Empfehlung: ${esc(f.empfehlung)}</p>` : ""}
+      <div class="row"><span class="seg" role="group" aria-label="Stand">${ST.map(([v, l, c]) => `<button class="${c}" aria-pressed="${f.status === v}" data-act="vjSet" data-id="${f.id}" data-v="${v}">${l}</button>`).join("")}</span>
+      ${f.status && f.status !== "behoben" && !S.feststellungen.some(x => x.vjId === f.id) ? `<button class="btn small" data-act="vjFs" data-id="${f.id}">Als Feststellung übernehmen</button>` : ""}
+      <span class="spacer"></span><button class="btn small danger" data-act="vjDel" data-id="${f.id}">Entfernen</button></div></div>`).join("") : '<p class="empty">Keine Punkte aus dem Vorjahr erfasst.</p>'}
+  </section>`;
+}
 function viewCheckliste() {
   return `<div class="head">${eyebrow("checkliste")}<h2>Geführte Checkliste</h2>
     <p class="lead">Beantworten Sie jede Frage. Unter »Warum?« steht, worauf es ankommt. Bei »Nein« legen Sie eine Feststellung an.</p></div>
@@ -950,6 +1106,7 @@ function viewFeststellungen() {
   return `<div class="head">${eyebrow("feststellungen")}<h2>Feststellungen</h2>
     <p class="lead">Halten Sie jeden Mangel fest: was Sie gefunden haben, wie schwer er wiegt und was der Verein ändern soll. Ein Foto des Belegs hilft bei der Nachfrage.</p></div>
   ${bannerHtml()}
+  ${vorjahrFsHtml()}
   <div class="row"><button class="btn primary" data-act="fsAdd">Feststellung hinzufügen</button></div>
   ${S.feststellungen.length ? S.feststellungen.map((f, i) => `<section class="fs">
     <div class="panel-h"><span class="row"><span class="mono hint">Nr. ${i + 1}</span>${f.quelle ? `<span class="chip neutral">aus ${esc(f.quelle)}</span>` : ""}</span>
@@ -996,6 +1153,7 @@ function berichtDaten() {
   add("Prüfer und Auftrag", { p: [
     `Die Kassenprüfung haben ${pr.join(" und ") || "[Kassenprüfer]"} vorgenommen.`, Rh.wahl,
     Rh.kommissarisch ? "Ein Prüfer wurde vom Vorstand kommissarisch ernannt. Die Ernennung ist von der Mitgliederversammlung zu bestätigen." : "",
+    besetzungFehlt() && !Rh.kommissarisch ? `Die Satzung sieht zwei Kassenprüfer vor. Die Prüfung wurde nur von ${pr[0] || "einem Prüfer"} vorgenommen, weil ein zweiter Prüfer nicht zur Verfügung stand.` : "",
     Sa.paragraf ? `Die Aufgaben der Kassenprüfer ergeben sich aus ${Sa.paragraf} der Vereinssatzung.` : "",
     Sa.umfang === "nein" ? "Die Satzung regelt den Prüfungsumfang nicht im Einzelnen. Die Prüfer haben sich an den Grundsätzen des § 317 HGB orientiert." : ""].filter(Boolean) });
   add("Zeit, Ort und Teilnehmer", { p: [
@@ -1031,6 +1189,24 @@ function berichtDaten() {
       head: ["Position", "Abweichung", "Ergebnis"]
     });
   }
+  const vjl = (S.vorjahrFs || []).filter(f => (f.titel || "").trim());
+  if (vjl.length) {
+    const stt = { behoben: "behoben", teilweise: "teilweise behoben", offen: "weiterhin offen" };
+    const off = vjl.filter(f => f.status === "offen" || f.status === "teilweise").length;
+    add("Umsetzung der Feststellungen aus dem Vorjahr", {
+      p: [`Die Prüfer haben nachgehalten, ob die ${vjl.length} Feststellung${vjl.length > 1 ? "en" : ""} aus der Vorjahresprüfung umgesetzt wurde${vjl.length > 1 ? "n" : ""}. ${off ? `${off} ${off > 1 ? "sind" : "ist"} noch nicht vollständig erledigt.` : "Alle sind erledigt."}`],
+      table: vjl.map(f => [f.titel + (f.notiz ? ` (${f.notiz})` : ""), "", stt[f.status] || "nicht beurteilt"]), head: ["Feststellung Vorjahr", "", "Stand"]
+    });
+  }
+  const F = auffaelligkeiten(), PZ = pauschalen();
+  const scanP = [
+    `Die Buchungen wurden auf typische Auffälligkeiten durchsucht: mögliche Doppelzahlungen, Lücken in der Belegnummerierung, Zahlungen an den Kassierer selbst sowie Ausgaben an Wochenenden und Feiertagen.`,
+    F.dopp.length ? (F.dopp.length > 1 ? `Es ergaben sich ${F.dopp.length} mögliche Doppelzahlungen.` : "Es ergab sich eine mögliche Doppelzahlung.") : "Doppelzahlungen wurden nicht festgestellt.",
+    F.luecken.length ? `Die Belegnummerierung weist Lücken oder doppelte Nummern auf (${F.luecken.map(l => l.konto + ": " + [l.fehlt.length ? "fehlend " + l.fehlt.join(", ") : "", l.doppelt.length ? "doppelt " + l.doppelt.join(", ") : ""].filter(Boolean).join("; ")).join("; ")}).` : "",
+    F.kass.length ? `${F.kass.length} Zahlung${F.kass.length > 1 ? "en gingen" : " ging"} an den Kassierer selbst und ${F.kass.length > 1 ? "wurden" : "wurde"} einzeln geprüft.` : "",
+    PZ.length ? `Zahlungen von Übungsleiter- und Ehrenamtspauschalen an ${PZ.length} Person${PZ.length > 1 ? "en" : ""} wurden mit den Freibeträgen (${eur(pauschGrenzen(jahr).ul)} bzw. ${eur(pauschGrenzen(jahr).ea)}) abgeglichen${PZ.some(r => r.ueber) ? `; überschritten bei ${PZ.filter(r => r.ueber).map(r => r.name).join(", ")}` : "; Überschreitungen gab es nicht"}.` : ""
+  ].filter(Boolean);
+  if (alleBuchungen().length) add("Prüfung auf Auffälligkeiten", { p: [scanP.join(" ")] });
   add("Feststellungen", { fs: true });
   const B = S.bericht;
   const ueberschuss = B.einnahmen != null && B.ausgaben != null ? B.einnahmen - B.ausgaben : null;
@@ -1199,7 +1375,8 @@ function importBuchungen(rows) {
       hi = i;
       map = { d, a, soll, haben,
         t: find(h, /verwendungszweck|buchungstext|zweck|beschreibung|^text|bezeichnung/),
-        n: find(h, /beg(ü|ue)nstigter|zahlungspflichtiger|empf(ä|ae)nger|auftraggeber|^name|gegenkonto|zahler/) };
+        n: find(h, /beg(ü|ue)nstigter|zahlungspflichtiger|empf(ä|ae)nger|auftraggeber|^name|gegenkonto|zahler/),
+        b: find(h, /^beleg|belegn|^nr\.?$|^lfd/) };
       break;
     }
   }
@@ -1212,7 +1389,8 @@ function importBuchungen(rows) {
     if (betrag == null || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) continue;
     const text = map.t >= 0 ? String(r[map.t] ?? "").trim() : "";
     const name = map.n >= 0 ? String(r[map.n] ?? "").trim() : "";
-    out.push({ id: uid(), datum, name, text, betrag, umbuchung: /barabhebung|bareinzahlung|einzahlung kasse|abhebung (vom|von) (vereins)?konto|umbuchung/i.test(text + " " + name) });
+    const beleg = map.b >= 0 ? String(r[map.b] ?? "").trim() : "";
+    out.push({ id: uid(), datum, name, text, betrag, ...(beleg ? { beleg } : {}), umbuchung: /barabhebung|bareinzahlung|einzahlung kasse|abhebung (vom|von) (vereins)?konto|umbuchung/i.test(text + " " + name) });
   }
   if (!out.length) throw new Error("Die Datei enthält keine lesbaren Buchungen.");
   out.sort((x, y) => x.datum.localeCompare(y.datum));
@@ -1295,7 +1473,7 @@ function berichtText() {
     out.push("", `${i + 1}. ${s.t}`);
     if (s.li) out.push(...s.li.map(t => "- " + t));
     out.push(...s.p);
-    if (s.table) out.push(...s.table.map(r => `- ${r[0]}: ${r[2]}${r[1] !== "–" ? " (" + r[1] + ")" : ""}`));
+    if (s.table) out.push(...s.table.map(r => `- ${r[0]}: ${r[2]}${r[1] && r[1] !== "–" ? " (" + r[1] + ")" : ""}`));
     if (s.fs) out.push(...(S.feststellungen.length ? S.feststellungen.map((f, j) => `${j + 1}. ${f.titel} (${f.schwere}${f.ausgenommen ? ", von der Entlastung ausgenommen" : ""}). ${f.beschreibung}${f.empfehlung ? " Empfehlung: " + f.empfehlung : ""}`) : ["Keine Feststellungen."]));
   });
   return out.join("\n");
@@ -1353,6 +1531,23 @@ const ACTIONS = {
   clSet(el) { (S.checkliste[el.dataset.k] ??= {}).a = el.dataset.v; save(); render(); },
   fsFromCl(el) { const q = CHECKLISTE.flatMap(g => g.qs).find(q => q[0] === el.dataset.k); addFs({ titel: q[1].replace(/\?$/, "") + ": nein", beschreibung: S.checkliste[q[0]]?.n || "", quelle: "Checkliste" }); },
   fsAdd() { addFs({}); },
+  fsBesetzung() { addFs({ titel: "Prüfung nur durch einen Kassenprüfer", beschreibung: `Die Satzung${S.satzung.paragraf ? " (" + S.satzung.paragraf + ")" : ""} sieht zwei Kassenprüfer vor. Die Prüfung für ${S.verein.jahr || "das Geschäftsjahr"} wurde nur von ${[S.verein.pruefer1, S.verein.pruefer2].filter(Boolean)[0] || "einem Prüfer"} vorgenommen.`, empfehlung: "Auf der Mitgliederversammlung rechtzeitig zwei Kassenprüfer und möglichst einen Ersatzprüfer wählen.", quelle: "Vorbereiten" }); },
+  scanSp(el) { const ids = el.dataset.ids.split(",").filter(Boolean); S.extra.push(...ids); save(); render(); toast(`${ids.length} Buchung${ids.length > 1 ? "en" : ""} zur Stichprobe hinzugefügt`); },
+  scanFs(el) {
+    const F = auffaelligkeiten(), z = x => `${dDE(x.datum)}, ${x.name}, ${x.text || "ohne Verwendungszweck"}, ${eur(x.betrag)}`;
+    if (el.dataset.k === "dopp") addFs({ titel: "Mögliche Doppelzahlung" + (F.dopp.length > 1 ? "en" : ""), beschreibung: F.dopp.map(d => `${z(d.a)} und ${z(d.b)}`).join("; ") + ".", empfehlung: "Klären, ob zwei Rechnungen vorliegen; andernfalls den doppelt gezahlten Betrag zurückfordern. Vor jeder Zahlung prüfen, ob die Rechnung schon bezahlt ist.", quelle: "Auffälligkeits-Scan" });
+    else addFs({ titel: "Lücken in der Belegnummerierung", beschreibung: F.luecken.map(l => `${l.konto}: Belege ${l.min} bis ${l.max}${l.fehlt.length ? ", fehlend: Nr. " + l.fehlt.join(", ") : ""}${l.doppelt.length ? ", doppelt vergeben: Nr. " + l.doppelt.join(", ") : ""}`).join("; ") + ".", empfehlung: "Fehlende Belege beibringen oder erklären; Belege lückenlos und fortlaufend nummerieren.", quelle: "Auffälligkeits-Scan" });
+  },
+  pauschFs(el) {
+    const r = pauschalen().find(r => normName(r.name) === el.dataset.k); if (!r) return; const G = pauschGrenzen(S.verein.jahr);
+    const teile = [r.ul ? `Übungsleiterpauschale ${eur(r.ul)} (Freibetrag ${eur(G.ul)})` : "", r.ea ? `Ehrenamtspauschale/Aufwandsentschädigung ${eur(r.ea)} (Freibetrag ${eur(G.ea)})` : ""].filter(Boolean).join(", ");
+    addFs({ titel: `Pauschalen an ${r.name}`, beschreibung: `An ${r.name} wurden ${S.verein.jahr || "im Geschäftsjahr"} gezahlt: ${teile}.${r.ueber ? " Der Freibetrag ist überschritten; der übersteigende Teil ist steuer- und sozialversicherungspflichtig." : ""}${r.satzung ? " " + r.name + " gehört dem Vorstand an; die Satzung " + (S.satzung.verguetung === "nein" ? "erlaubt keine Vergütung des Vorstands." : "regelt die Vergütung des Vorstands nicht eindeutig.") : ""}`,
+      empfehlung: [r.ueber ? "Übersteigenden Betrag als Lohn oder Minijob abrechnen bzw. zurückfordern; schriftliche Erklärung zur Nutzung der Freibeträge einholen." : "", r.satzung ? "Satzung um eine Vergütungsregelung ergänzen oder Zahlung zurückfordern." : ""].filter(Boolean).join(" "), schwere: r.satzung ? "wesentlich" : "gering", quelle: "Pauschalen-Check" });
+  },
+  vjAdd() { (S.vorjahrFs ??= []).push({ id: uid(), titel: "", empfehlung: "", status: "", notiz: "" }); save(); render(); },
+  vjDel(el) { S.vorjahrFs = S.vorjahrFs.filter(f => f.id !== el.dataset.id); save(); render(); },
+  vjSet(el) { const f = S.vorjahrFs.find(f => f.id === el.dataset.id); if (f) f.status = f.status === el.dataset.v ? "" : el.dataset.v; save(); render(); },
+  vjFs(el) { const f = S.vorjahrFs.find(f => f.id === el.dataset.id); if (!f) return; addFs({ vjId: f.id, titel: `Aus dem Vorjahr ${f.status === "teilweise" ? "teilweise" : "weiterhin"} offen: ${f.titel}`, beschreibung: f.notiz || "", empfehlung: f.empfehlung || "", quelle: "Vorjahr" }); },
   fsDel(el) { S.feststellungen = S.feststellungen.filter(f => f.id !== el.dataset.id); save(); render(); },
   fsFotoDel(el) { const f = S.feststellungen.find(f => f.id === el.dataset.id); if (f) f.foto = ""; save(); render(); },
   setEmpf(el) { S.empfehlung = el.dataset.v; save(); render(); },
@@ -1367,7 +1562,9 @@ const ACTIONS = {
   newAudit(el) {
     if (!newArmed) { newArmed = true; const b = $("#newBtn"); const label = b.textContent; b.textContent = "Wirklich leeren?"; b.classList.add("danger"); setTimeout(() => { newArmed = false; b.textContent = label; b.classList.remove("danger"); }, 4000); if (el.id !== "newBtn") toast("Zum Bestätigen oben auf »Wirklich leeren?« klicken."); return; }
     newArmed = false;
-    S = leer(); step = steps()[0][0]; save(); render(); toast(KASSIERER ? "Alle Angaben gelöscht" : "Neue, leere Prüfung angelegt");
+    const alt = !KASSIERER && !S.beispiel ? S.feststellungen.filter(f => (f.titel || "").trim()) : [];
+    S = leer(); if (alt.length) S.vorjahrFs = alt.map(f => ({ id: uid(), titel: f.titel, empfehlung: f.empfehlung || "", status: "", notiz: "" }));
+    step = steps()[0][0]; save(); render(); toast(KASSIERER ? "Alle Angaben gelöscht" : alt.length ? `Neue Prüfung angelegt, ${alt.length} Feststellung${alt.length > 1 ? "en" : ""} als Vorjahrespunkte übernommen` : "Neue, leere Prüfung angelegt");
   }
 };
 document.addEventListener("click", e => {
@@ -1425,6 +1622,17 @@ document.addEventListener("change", async e => {
       const f = S.feststellungen.find(f => f.id === el.dataset.foto); if (f) f.foto = url;
       save(); render();
     } catch (err) { toast("Das Foto konnte nicht gelesen werden."); }
+    return;
+  }
+  if (el.dataset.vjfs && el.files[0]) {
+    try {
+      const data = JSON.parse(await el.files[0].text());
+      if (data.v !== 1 || !Array.isArray(data.feststellungen)) throw new Error();
+      const neu = data.feststellungen.filter(f => (f.titel || "").trim()).map(f => ({ id: uid(), titel: f.titel, empfehlung: f.empfehlung || "", status: "", notiz: "" }));
+      (S.vorjahrFs ??= []).push(...neu); save(); render();
+      toast(neu.length ? `${neu.length} Feststellung${neu.length > 1 ? "en" : ""} aus ${data.verein?.jahr || "dem Vorjahr"} übernommen` : "Die Datei enthält keine Feststellungen.");
+    } catch (err) { toast("Das ist keine gültige Prüfpilot-Datei."); }
+    el.value = "";
     return;
   }
   if ((el.id === "importFile" || el.dataset.paket) && el.files[0]) {
