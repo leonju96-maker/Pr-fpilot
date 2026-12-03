@@ -281,6 +281,21 @@ const UNTERLAGEN = [
   ["vermoegen", "Vermögens- bzw. Anlagenverzeichnis (Sparbücher, Kautionen, Geräte)"],
   ["haushalt", "Haushaltsplan des Jahres (falls vorhanden)"]
 ];
+const KATEGORIEN = [
+  { id: "e-beitrag", typ: "ein", name: "Mitgliedsbeiträge", re: /beitr/i },
+  { id: "e-spende", typ: "ein", name: "Spenden", re: /spende/i },
+  { id: "e-zuschuss", typ: "ein", name: "Zuschüsse und Fördermittel", re: /zuschuss|f(ö|oe)rder/i },
+  { id: "e-veranst", typ: "ein", name: "Veranstaltungen", re: /fest|feier|veranstalt|turnier|kuchen|getr(ä|ae)nk|eintritt|verkauf/i },
+  { id: "e-sonst", typ: "ein", name: "Sonstige Einnahmen", re: null },
+  { id: "a-personal", typ: "aus", name: "Übungsleiter und Aufwandsentschädigungen", re: /(ü|ue)bungsleiter|trainer|pauschale|aufwandsentsch|lohn|gehalt|honorar/i },
+  { id: "a-verwaltung", typ: "aus", name: "Verwaltung und Bank", re: /b(ü|ue)ro|porto|kontof(ü|ue)hrung|geb(ü|ue)hr|schreibwaren|druck|software/i },
+  { id: "a-verband", typ: "aus", name: "Verbände und Versicherungen", re: /verband|sportbund|versicher|beitrag/i },
+  { id: "a-miete", typ: "aus", name: "Miete und Energie", re: /miete|strom|\bgas\b|gasversorg|wasser|stadtwerke|heiz|energie/i },
+  { id: "a-instand", typ: "aus", name: "Instandhaltung", re: /reparatur|instand|wartung|handwerk/i },
+  { id: "a-veranst", typ: "aus", name: "Veranstaltungen", re: /fest|feier|weihnacht|getr(ä|ae)nk|grill|nikolaus|ausflug|fahrt/i },
+  { id: "a-sport", typ: "aus", name: "Sportbetrieb und Ausrüstung", re: /trikot|ausr(ü|ue)st|sportger|ball|schiedsrichter|startgeld|meldegeb|sporthaus|material/i },
+  { id: "a-sonst", typ: "aus", name: "Sonstige Ausgaben", re: null }
+];
 const QUELLE_VW = "https://www.vereinswelt.de/finanzen/kassenpruefung/kassenpruefer/";
 const DENOMS = [50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
 const CHECKLISTE = [
@@ -302,6 +317,7 @@ const CHECKLISTE = [
     ["m2", "Sind größere Ausgaben durch einen Vorstandsbeschluss gedeckt?", "Prüfen Sie für die größten Ausgaben, ob es einen Beschluss im Protokoll gibt und ob die Wertgrenzen der Satzung eingehalten sind. Prüfpilot markiert Ausgaben über der Wertgrenze in der Stichprobe."],
     ["m3", "Sind Zahlungen an Vorstandsmitglieder begründet, belegt und durch die Satzung gedeckt?", "Aufwandsentschädigungen an den Vorstand sind nur erlaubt, wenn die Satzung sie zulässt. Übersehen Prüfer solche Zahlungen entgegen der Satzung, kann das ihre eigene Haftung auslösen. Die Übersicht im Schritt »Stichprobe« zeigt alle Zahlungen je Vorstandsmitglied."],
     ["m4", "Wurden zweckgebundene Zuschüsse und Spenden für ihren Zweck verwendet?", "Ein Zuschuss für Übungsleiter darf nicht für das Vereinsheim ausgegeben werden. Zweckbindung steht im Bescheid oder auf der Spendenquittung."],
+    ["m6", "Wurden wesentliche Abweichungen vom Haushaltsplan oder vom Vorjahr erklärt?", "Der Soll-Ist-Vergleich zeigt auf einen Blick, wo die tatsächlichen Zahlen vom Plan abweichen. Dort steigen Sie gezielt ein und lassen sich die Abweichung vom Kassierer erklären."],
     ["m5", "Wurde wirtschaftlich gehandelt (z. B. Angebote eingeholt, Einkäufe gebündelt)?", "Ausgaben sollen nicht nur satzungsgemäß, sondern auch wirtschaftlich sein. Beispiel: Kauft jede Abteilung Büromaterial einzeln, kann eine Empfehlung zum gebündelten Einkauf sinnvoll sein."]
   ]},
   { g: "Forderungen, Verbindlichkeiten und Vermögen", qs: [
@@ -333,7 +349,8 @@ function defaults() {
   return {
     satzung: { paragraf: "", umfang: "", wertgrenze: null, verguetung: "", vierAugen: "" },
     rahmen: { ort: "", beginn: "", ende: "", teilnehmer: "", wahl: "", software: "", kommissarisch: false, intensiv: "", sonstiges: "", einschraenkung: "" },
-    zaehl: {}, zaehlInfo: "", beitraege: { gruppen: [], stichwort: "beitr" }, extra: []
+    zaehl: {}, zaehlInfo: "", beitraege: { gruppen: [], stichwort: "beitr" }, extra: [],
+    plan: {}, sollIst: { basis: "plan", pct: 20, abs: 20000 }
   };
 }
 function migrate(s) {
@@ -415,7 +432,13 @@ function beispiel() {
       wahl: "Marta Klein wurde auf der Mitgliederversammlung 2024 zur Kassenprüferin gewählt, Tobias Wendt auf der Mitgliederversammlung 2025.", software: "Kassenbuch in Excel, Vereinskonto bei der Sparkasse Grünwiesen mit Online-Banking", kommissarisch: false, intensiv: "", sonstiges: "", einschraenkung: "" },
     zaehl: { 5000: 5, 2000: 10, 1000: 8, 500: 6, 200: 7, 100: 6, 50: 5 }, zaehlInfo: "21.02.2026, 10:20 Uhr, im Beisein von Sabine Roth",
     beitraege: { gruppen: [{ name: "Erwachsene", anzahl: 160, beitrag: 9600 }, { name: "Kinder und Jugendliche", anzahl: 130, beitrag: 3600 }], stichwort: "beitr" },
-    extra: []
+    extra: [],
+    plan: Object.fromEntries(Object.entries({
+      "e-beitrag": [1950000, 1870000], "e-spende": [150000, 80000], "e-zuschuss": [240000, 240000], "e-veranst": [150000, 148000], "e-sonst": [0, 290],
+      "a-personal": [200000, 120000], "a-verwaltung": [25000, 23000], "a-verband": [110000, 109000], "a-miete": [190000, 181000],
+      "a-instand": [50000, 42000], "a-veranst": [250000, 231000], "a-sport": [180000, 165000], "a-sonst": [0, 0]
+    }).map(([k, [pl, vj]]) => [k, { plan: pl, vorjahr: vj }])),
+    sollIst: { basis: "plan", pct: 20, abs: 20000 }
   });
 }
 function leer() {
@@ -553,6 +576,31 @@ function vorstandZahlungen() {
     return { name: n, n: l.length, summe: -sum(l, x => x.betrag), verg: -sum(l.filter(x => VERG_RE.test(x.text)), x => x.betrag) };
   });
 }
+function katAuto(x) {
+  const typ = x.betrag >= 0 ? "ein" : "aus", t = (x.text || "") + " " + (x.name || "");
+  return (KATEGORIEN.find(k => k.typ === typ && k.re && k.re.test(t)) || KATEGORIEN.find(k => k.typ === typ && !k.re)).id;
+}
+function katOf(x) {
+  const k = KATEGORIEN.find(k => k.id === x.kat);
+  return k && k.typ === (x.betrag >= 0 ? "ein" : "aus") ? k.id : katAuto(x);
+}
+const katName = id => (KATEGORIEN.find(k => k.id === id) || {}).name || id;
+function sollIst() {
+  const cfg = S.sollIst, basisKey = cfg.basis === "vorjahr" ? "vorjahr" : "plan";
+  const buch = alleBuchungen().filter(x => !x.umbuchung);
+  const hasBasis = KATEGORIEN.some(k => S.plan[k.id]?.[basisKey] != null);
+  const rows = KATEGORIEN.map(k => {
+    const l = buch.filter(x => katOf(x) === k.id);
+    const istv = Math.abs(sum(l, x => x.betrag));
+    const plan = S.plan[k.id]?.plan ?? null, vorjahr = S.plan[k.id]?.vorjahr ?? null;
+    const basis = hasBasis ? (S.plan[k.id]?.[basisKey] ?? 0) : null;
+    const diff = basis == null ? null : istv - basis;
+    const pct = basis ? diff / basis : null;
+    const flag = diff != null && Math.abs(diff) >= (cfg.abs || 0) && (!basis || Math.abs(diff) / basis >= (cfg.pct || 0) / 100);
+    return { ...k, n: l.length, ids: l.map(x => x.id), ist: istv, plan, vorjahr, basis, diff, pct, flag };
+  });
+  return { rows, hasBasis, basisKey, flagged: rows.filter(r => r.flag) };
+}
 const zaehlSumme = () => sum(DENOMS, d => d * (Number(S.zaehl?.[d]) || 0));
 const zaehlAktiv = () => DENOMS.some(d => Number(S.zaehl?.[d]) > 0);
 function beitragsCheck() {
@@ -586,7 +634,7 @@ function empfehlungVorschlag() {
 
 /* ---------- Schritte ---------- */
 const STEPS_PRUEFER = [
-  ["vorbereiten", "Vorbereiten"], ["importieren", "Importieren"], ["abstimmen", "Abstimmen"], ["stichprobe", "Stichprobe"],
+  ["vorbereiten", "Vorbereiten"], ["importieren", "Importieren"], ["abstimmen", "Abstimmen"], ["sollist", "Soll-Ist"], ["stichprobe", "Stichprobe"],
   ["checkliste", "Checkliste"], ["feststellungen", "Feststellungen"], ["bericht", "Bericht"]
 ];
 const STEPS_KASSIERER = [["angaben", "Angaben"], ["importieren", "Daten hochladen"], ["abstimmen", "Selbstcheck"], ["senden", "An Prüfer senden"]];
@@ -594,6 +642,7 @@ const steps = () => KASSIERER ? STEPS_KASSIERER : STEPS_PRUEFER;
 const eyebrow = id => { const l = steps(); return `<span class="eyebrow">${KASSIERER ? "Kassierer · " : ""}Schritt ${l.findIndex(s => s[0] === id) + 1} von ${l.length}</span>`; };
 function stepStatus(id) {
   switch (id) {
+    case "sollist": { const r = sollIst(); return !r.hasBasis ? ["Keine Vergleichswerte", "", false] : [r.flagged.length ? `${r.flagged.length} Abweichung${r.flagged.length > 1 ? "en" : ""}` : "Im Rahmen", r.flagged.length ? "warn" : "ok", true]; }
     case "angaben": { const v = S.verein; const ok = !!(v.name && v.jahr && v.kassierer); return [ok ? "Vollständig" : "Bitte ausfüllen", "", ok]; }
     case "senden": { const v = Object.values(S.unterlagen); const b = v.filter(x => x === "erhalten").length; return [`${b}/${v.length} Unterlagen bereit`, "", !!S.gesendet]; }
     case "vorbereiten": { const v = Object.values(S.unterlagen); const e = v.filter(x => x === "erhalten").length; return [`${e}/${v.length} Unterlagen erhalten`, e === v.length ? "ok" : (v.includes("fehlt") ? "warn" : ""), e === v.length]; }
@@ -836,6 +885,48 @@ function viewStichprobe() {
   }).join("") : `<p class="empty">Keine Buchungen vorhanden. Importieren Sie zuerst die Kontoumsätze.</p>`}</div>`;
 }
 
+const pctTxt = v => (v > 0 ? "+" : "") + (v * 100).toFixed(0) + " %";
+function viewSollIst() {
+  const R = sollIst(), basisName = R.basisKey === "vorjahr" ? "Vorjahr" : "Plan";
+  const inSp = new Set(stichprobeVorschlag().map(s => s.id));
+  const part = typ => {
+    const rows = R.rows.filter(r => r.typ === typ);
+    const tot = k => rows.some(r => r[k] != null) ? sum(rows, r => r[k] || 0) : null;
+    return `<tbody><tr><th colspan="6" style="background:var(--paper)">${typ === "ein" ? "Einnahmen" : "Ausgaben"}</th></tr>
+      ${rows.map(r => {
+        const offen = r.ids.filter(id => !inSp.has(id)).length;
+        return `<tr><td>${esc(r.name)}<div class="hint">${r.n} Buchung${r.n === 1 ? "" : "en"}</div></td>
+        <td style="min-width:120px"><input type="text" inputmode="decimal" class="money" id="pl-${r.id}-v" aria-label="Vorjahr ${esc(r.name)}" data-bind="plan.${r.id}.vorjahr" data-type="money" value="${esc(moneyInput(r.vorjahr))}" placeholder="–"></td>
+        <td style="min-width:120px"><input type="text" inputmode="decimal" class="money" id="pl-${r.id}-p" aria-label="Plan ${esc(r.name)}" data-bind="plan.${r.id}.plan" data-type="money" value="${esc(moneyInput(r.plan))}" placeholder="–"></td>
+        <td class="amt">${eur(r.ist)}</td>
+        <td class="amt ${r.flag ? "neg" : ""}">${r.diff == null ? "–" : eur(r.diff)}${r.pct != null ? `<div class="hint">${pctTxt(r.pct)}</div>` : ""}</td>
+        <td><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">${r.diff == null ? '<span class="chip neutral">kein Wert</span>' : r.flag ? '<span class="chip warn">prüfen</span>' : '<span class="chip ok">im Rahmen</span>'}
+        ${r.flag && !KASSIERER ? `${offen ? `<button class="btn small" id="sis-${r.id}" data-act="siSample" data-k="${r.id}">${offen} in Stichprobe</button>` : '<span class="hint">alle in Stichprobe</span>'}<button class="btn small" id="sif-${r.id}" data-act="siFs" data-k="${r.id}">Als Feststellung</button>` : ""}</div></td></tr>`;
+      }).join("")}
+      <tr><td><b>Summe ${typ === "ein" ? "Einnahmen" : "Ausgaben"}</b></td><td class="amt">${tot("vorjahr") == null ? "–" : eur(tot("vorjahr"))}</td><td class="amt">${tot("plan") == null ? "–" : eur(tot("plan"))}</td><td class="amt"><b>${eur(tot("ist"))}</b></td><td class="amt">${tot("diff") == null ? "–" : eur(tot("diff"))}</td><td></td></tr></tbody>`;
+  };
+  const buch = alleBuchungen().filter(x => !x.umbuchung);
+  const sonst = buch.filter(x => /sonst/.test(katOf(x))).length;
+  return `<div class="head">${eyebrow("sollist")}<h2>Soll-Ist-Vergleich</h2>
+    <p class="lead">Vergleichen Sie die tatsächlichen Einnahmen und Ausgaben je Position mit dem Haushaltsplan oder dem Vorjahr. So sehen Sie auf einen Blick, wo es Abweichungen gibt, und steigen dort gezielt in die Prüfung ein.</p></div>
+  ${bannerHtml()}
+  <section class="panel"><h3>Vergleichsbasis</h3>
+    ${segQ("sollIst.basis", "Womit sollen die Ist-Zahlen verglichen werden?", [["plan", "Haushaltsplan"], ["vorjahr", "Vorjahr"]])}
+    <div class="grid3">${inp("sollIst.pct", "Auffällig ab Abweichung (%)", { type: "number" })}${inp("sollIst.abs", "und mindestens (Betrag)", { money: 1 })}<div class="field"><span class="lbl">Werte übernehmen</span><button class="btn small" data-act="siCopy" style="align-self:flex-start">Planwerte = Vorjahr</button></div></div>
+    <p class="hint">Tragen Sie die Werte aus dem Haushaltsplan und dem Kassenbericht des Vorjahres ein. Ohne Haushaltsplan wählen Sie »Vorjahr«. Die Ist-Werte rechnet Prüfpilot aus den Buchungen, ohne Umbuchungen.</p>
+  </section>
+  <section class="panel"><div class="panel-h"><h3>Positionen</h3><span class="hint">${R.hasBasis ? `${R.flagged.length} von ${R.rows.length} Positionen auffällig (Vergleich mit ${basisName})` : `Noch keine Werte für »${basisName}« eingetragen`}</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Position</th><th class="r">Vorjahr</th><th class="r">Plan</th><th class="r">Ist</th><th class="r">Abweichung zum ${basisName}</th><th>Status</th></tr></thead>
+    ${part("ein")}${part("aus")}</table></div>
+  </section>
+  <details class="panel"><summary><b>Zuordnung der Buchungen prüfen</b> <span class="hint">· ${buch.length} Buchungen, ${sonst} unter »Sonstige«</span></summary>
+    <p class="hint" style="margin-top:8px">Prüfpilot ordnet Buchungen anhand von Stichworten im Text und Namen zu. Korrigieren Sie die Zuordnung, wo sie nicht passt.</p>
+    <div class="tbl-wrap max-h"><table><thead><tr><th>Datum</th><th>Name</th><th>Verwendungszweck</th><th class="r">Betrag</th><th>Position</th></tr></thead><tbody>
+    ${buch.map(x => { const typ = x.betrag >= 0 ? "ein" : "aus", cur = katOf(x); return `<tr><td class="mono">${esc(dDE(x.datum))}</td><td>${esc(x.name)}</td><td>${esc(x.text)}</td><td class="amt ${x.betrag < 0 ? "neg" : ""}">${eur(x.betrag)}</td>
+      <td><select aria-label="Position" data-kat="${x.id}">${KATEGORIEN.filter(k => k.typ === typ).map(k => `<option value="${k.id}" ${k.id === cur ? "selected" : ""}>${esc(k.name)}${!x.kat && k.id === cur ? " (automatisch)" : ""}</option>`).join("")}</select></td></tr>`; }).join("")}
+    </tbody></table></div>
+  </details>`;
+}
 function gleicheEmpfaenger(x) {
   const n = (x.name || "").trim().toLowerCase();
   const inSp = new Set(stichprobeVorschlag().map(s => s.id));
@@ -924,12 +1015,22 @@ function berichtDaten() {
   const intensiv = [
     vz.length ? `Alle ${sum(vz, z => z.n)} Zahlungen an Vorstandsmitglieder (zusammen ${eur(sum(vz, z => z.summe))}) wurden einzeln geprüft${Sa.verguetung === "nein" ? ", da die Satzung keine Vergütung des Vorstands vorsieht" : ""}.` : "",
     ueber ? `${ueber} Ausgaben über der Wertgrenze der Satzung von ${eur(G)} wurden auf einen Vorstandsbeschluss geprüft.` : "",
-    S.extra.length ? `Nach festgestellten Mängeln wurde die Prüfung auf ${S.extra.length} weitere Buchung${S.extra.length > 1 ? "en" : ""} derselben Empfänger ausgeweitet.` : "",
+    S.extra.length ? `Nach Mängeln oder Auffälligkeiten wurde die Prüfung auf ${S.extra.length} weitere Buchung${S.extra.length > 1 ? "en" : ""} ausgeweitet.` : "",
     Rh.intensiv].filter(Boolean);
   if (intensiv.length) add("Besonders intensiv geprüfte Vorgänge", { p: intensiv });
   const rows = A.map(c => [c.titel, c.diff == null ? "–" : eur(c.diff), erg(c)]);
   if (BC.status !== "na") rows.push(["Plausibilität Mitgliedsbeiträge", eur(BC.diff), BC.status === "ok" ? "plausibel" : "Abweichung " + (BC.pct * 100).toFixed(1).replace(".", ",") + " %"]);
   add("Ergebnis der Abstimmung", { table: rows });
+  const SI = sollIst();
+  if (SI.hasBasis) {
+    const bn = SI.basisKey === "vorjahr" ? "Vorjahr" : "Haushaltsplan";
+    const rel = SI.rows.filter(r => r.ist || r.basis);
+    add(`Soll-Ist-Vergleich (${bn})`, {
+      p: [`Die Einnahmen und Ausgaben wurden je Position mit dem ${bn} verglichen. ${SI.flagged.length ? `${SI.flagged.length} Position${SI.flagged.length > 1 ? "en wichen" : " wich"} um mehr als ${S.sollIst.pct} % und mindestens ${eur(S.sollIst.abs)} ab und ${SI.flagged.length > 1 ? "wurden" : "wurde"} gezielt geprüft: ${SI.flagged.map(r => `${r.typ === "ein" ? "Einnahmen" : "Ausgaben"} ${r.name}`).join("; ")}.` : "Wesentliche Abweichungen gab es nicht."}`],
+      table: rel.map(r => [`${r.typ === "ein" ? "Einnahmen" : "Ausgaben"}: ${r.name} (${bn} ${eur(r.basis)}, Ist ${eur(r.ist)})`, eur(r.diff), r.flag ? (r.pct != null ? "Abweichung " + pctTxt(r.pct) : "nicht geplant") : "im Rahmen"]),
+      head: ["Position", "Abweichung", "Ergebnis"]
+    });
+  }
   add("Feststellungen", { fs: true });
   const B = S.bericht;
   const ueberschuss = B.einnahmen != null && B.ausgaben != null ? B.einnahmen - B.ausgaben : null;
@@ -957,7 +1058,7 @@ function sprechzettel() {
 function secHtml(s, i) {
   return `<div><h4>${i + 1}. ${esc(s.t)}</h4>${s.li ? `<ul>${s.li.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     ${s.p.map(p => `<p>${esc(p)}</p>`).join("")}
-    ${s.table ? `<div class="tbl-wrap"><table><thead><tr><th>Prüfschritt</th><th class="r">Differenz</th><th>Ergebnis</th></tr></thead><tbody>${s.table.map(r => `<tr><td>${esc(r[0])}</td><td class="amt">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${s.table ? `<div class="tbl-wrap"><table><thead><tr><th>${esc(s.head?.[0] || "Prüfschritt")}</th><th class="r">${esc(s.head?.[1] || "Differenz")}</th><th>${esc(s.head?.[2] || "Ergebnis")}</th></tr></thead><tbody>${s.table.map(r => `<tr><td>${esc(r[0])}</td><td class="amt">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${s.fs ? (S.feststellungen.length ? `<ol>${S.feststellungen.map(f => `<li><b>${esc(f.titel || "Ohne Titel")}</b> (${f.schwere === "wesentlich" ? "wesentlich" : "gering"}${f.ausgenommen ? ", von der Entlastung ausgenommen" : ""}). ${esc(f.beschreibung)}${f.empfehlung ? `<br><i>Empfehlung:</i> ${esc(f.empfehlung)}` : ""}</li>`).join("")}</ol>` : "<p>Keine Feststellungen.</p>") : ""}</div>`;
 }
 function viewBericht() {
@@ -1034,7 +1135,7 @@ ${v.kassierer || ""}`;
 function paketName() { return `Unterlagenpaket-${slug(S.verein.name)}-${S.verein.jahr}.json`; }
 function paketDaten() {
   return { typ: "pruefpilot-unterlagen", v: 1, erstellt: new Date().toISOString(), verein: { name: S.verein.name, jahr: S.verein.jahr, stichtag: S.verein.stichtag, kassierer: S.verein.kassierer },
-    papier: S.papier, bank: S.bank, kasse: S.kasse, vorjahr: S.vorjahr, bericht: S.bericht, beitraege: S.beitraege, unterlagen: S.unterlagen, hinweise: S.hinweise || "" };
+    papier: S.papier, bank: S.bank, kasse: S.kasse, vorjahr: S.vorjahr, bericht: S.bericht, beitraege: S.beitraege, plan: S.plan, unterlagen: S.unterlagen, hinweise: S.hinweise || "" };
 }
 function paketUebernehmen(P) {
   if (S.beispiel) S = leer();
@@ -1042,6 +1143,7 @@ function paketUebernehmen(P) {
   S.papier = !!P.papier;
   for (const k of ["bank", "kasse", "vorjahr", "bericht"]) if (P[k]) S[k] = P[k];
   if (P.beitraege?.gruppen?.length) S.beitraege = P.beitraege;
+  if (P.plan && Object.keys(P.plan).length) S.plan = P.plan;
   const hatDaten = { kontoauszuege: P.bank?.buchungen?.length || P.papier, kassenbuch: P.kasse?.buchungen?.length || P.papier, kassenbericht: P.bericht?.einnahmen != null, vorjahr: P.vorjahr?.bank != null };
   for (const [k] of UNTERLAGEN) {
     if (hatDaten[k]) S.unterlagen[k] = "erhalten";
@@ -1050,7 +1152,7 @@ function paketUebernehmen(P) {
   if (P.hinweise) S.kassiererHinweise = P.hinweise;
   S.stichprobe = {};
 }
-const VIEWS = { angaben: viewAngaben, senden: viewSenden, vorbereiten: viewVorbereiten, importieren: viewImportieren, abstimmen: viewAbstimmen, stichprobe: viewStichprobe, checkliste: viewCheckliste, feststellungen: viewFeststellungen, bericht: viewBericht };
+const VIEWS = { sollist: viewSollIst, angaben: viewAngaben, senden: viewSenden, vorbereiten: viewVorbereiten, importieren: viewImportieren, abstimmen: viewAbstimmen, stichprobe: viewStichprobe, checkliste: viewCheckliste, feststellungen: viewFeststellungen, bericht: viewBericht };
 function renderMain() {
   const L = steps();
   if (!L.some(s => s[0] === step)) step = L[0][0];
@@ -1237,6 +1339,9 @@ const ACTIONS = {
   fsFromBeitrag() { const b = beitragsCheck(); addFs({ titel: "Abweichung bei den Mitgliedsbeiträgen", beschreibung: `Erwartete Beitragseinnahmen ${eur(b.soll)}, eingegangen ${eur(b.ist)}. Abweichung ${eur(b.diff)} (${(b.pct * 100).toFixed(1).replace(".", ",")} %).`, empfehlung: "Beitragsrückstände ermitteln und anmahnen; Mitgliederliste mit Beitragseinzug abgleichen.", quelle: "Abstimmung" }); },
   spExtend(el) { const x = buchungById(el.dataset.id); const l = gleicheEmpfaenger(x); S.extra.push(...l.map(y => y.id)); save(); render(); toast(`${l.length} Buchungen zur Stichprobe hinzugefügt`); },
   extraReset() { S.extra = []; save(); render(); },
+  siSample(el) { const r = sollIst().rows.find(r => r.id === el.dataset.k); const inSp = new Set(stichprobeVorschlag().map(s => s.id)); const neu = r.ids.filter(id => !inSp.has(id)); S.extra.push(...neu); save(); render(); toast(`${neu.length} Buchungen zur Stichprobe hinzugefügt`); },
+  siFs(el) { const R = sollIst(), r = R.rows.find(r => r.id === el.dataset.k), bn = R.basisKey === "vorjahr" ? "Vorjahr" : "Haushaltsplan"; addFs({ titel: `Abweichung vom ${bn}: ${r.typ === "ein" ? "Einnahmen" : "Ausgaben"} ${r.name}`, beschreibung: `${bn}: ${eur(r.basis)}, Ist: ${eur(r.ist)}, Abweichung ${eur(r.diff)}${r.pct != null ? " (" + pctTxt(r.pct) + ")" : ""}.`, empfehlung: "Abweichung vom Vorstand erläutern lassen; bei Überschreitungen den zugrunde liegenden Beschluss vorlegen.", quelle: "Soll-Ist" }); },
+  siCopy() { for (const k of KATEGORIEN) { const p = S.plan[k.id] ??= {}; if (p.vorjahr != null) p.plan = p.vorjahr; } save(); render(); toast("Vorjahreswerte als Planwerte übernommen"); },
   toggleAusg(el) { const f = S.feststellungen.find(f => f.id === el.dataset.id); if (f) f.ausgenommen = el.checked; save(); render(); },
   copy(el) { const src = $("#" + el.dataset.src); copyText(src.value, src); },
   togglePapier(el) { S.papier = el.checked; save(); render(); },
@@ -1282,10 +1387,17 @@ document.addEventListener("change", async e => {
       if (zaehlAktiv()) { S.kasse.gezaehlt = zaehlSumme(); const g = $("#f-kasse-gezaehlt"); if (g) g.value = moneyInput(S.kasse.gezaehlt); }
       $("#zaehlSum").textContent = eur(zaehlSumme()); $("#zaehlDiff").textContent = zaehlDiffText();
     }
+    if (/^(plan|sollIst)\./.test(el.dataset.bind)) { setTimeout(() => { const a = document.activeElement?.id; render(); if (a) document.getElementById(a)?.focus(); }, 0); }
     if (el.dataset.bind.startsWith("beitraege.")) { const b = $("#beitragErg"); if (b) b.innerHTML = beitragErgHtml(); }
     if (el.dataset.bind.startsWith("verein.")) { const ta = $("#anfText"); if (ta) ta.value = anforderungsText(); }
     save(); renderNav();
     if (el.tagName === "SELECT") render();
+    return;
+  }
+  if (el.dataset.kat) {
+    const x = [...S.bank.buchungen, ...S.kasse.buchungen].find(x => x.id === el.dataset.kat);
+    if (x) x.kat = el.value === katAuto(x) ? "" : el.value;
+    save(); setTimeout(() => { const open = document.querySelector("details.panel")?.open; render(); const d = document.querySelector("details.panel"); if (d && open) d.open = true; }, 0);
     return;
   }
   if (el.dataset.import && el.files[0]) {
