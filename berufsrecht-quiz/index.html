@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berufsrecht-Quiz</title>
+<meta name="claude:search" content="Lern-Quiz zum Berufsrecht der Steuerberater für die Vorbereitung auf das Steuerberaterexamen. Man beantwortet Multiple-Choice-Fragen und Kurzfälle zum Steuerberatungsgesetz und sieht nach jeder Antwort die Erklärung und den zitierten Gesetzestext. Ein Lernstand je Thema und eine Wiederholung nach Karteikasten-Prinzip zeigen, was noch sitzt. Schlichte Zeitungs-Optik auf zartrosa Grund mit Petrol und Weinrot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271e1a);--ink:light-dark(#1a1817,#f4e9e4);--muted:light-dark(#5e5450,#b9aaa3);
+  --line:light-dark(#efc9bf,#3d302a);--teal:light-dark(#0d7680,#4fb6bf);--teal-soft:light-dark(#d5ecec,#16353a);
+  --claret:light-dark(#990f3d,#ef6f95);--claret-soft:light-dark(#f8d5de,#43182a);--r:10px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{padding-block:22px 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:24px;padding-block:18px 40px;max-width:1240px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section,aside>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+#quiz{padding:clamp(18px,3vw,34px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted);font-size:14px}
+.chip{background:var(--bg);border-radius:99px;padding:3px 11px;color:var(--ink);font-weight:500}
+.prog{height:6px;background:var(--bg);border-radius:9px;margin:14px 0 22px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--teal);transition:width .3s}
+#frage{font-size:clamp(20px,2.5vw,26px);line-height:1.3;font-weight:600;margin:0 0 22px}
+#opts{display:grid;gap:10px}
+#opts button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:13px 15px;min-height:52px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;line-height:1.4}
+#opts button b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);font-weight:600;font-size:14px}
+#opts button:hover:not(:disabled){border-color:var(--teal)}
+#opts button:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#opts button:disabled{cursor:default}
+#opts .ok{border-color:var(--teal);background:var(--teal-soft)}#opts .ok b{background:var(--teal);color:#fff}
+#opts .bad{border-color:var(--claret);background:var(--claret-soft)}#opts .bad b{background:var(--claret);color:#fff}
+#fb{margin-top:22px;padding:18px 20px;border-radius:var(--r);border-left:5px solid var(--teal);background:var(--teal-soft)}
+#fb.falsch{border-left-color:var(--claret);background:var(--claret-soft)}
+#fb h3{margin:0 0 6px;font-size:18px}#fb p{margin:0 0 10px}
+.quelle{all:unset;cursor:pointer;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+blockquote{margin:12px 0 0;padding:12px 14px;background:var(--card);border-radius:8px;font-size:15px}
+blockquote p{margin:0 0 8px;white-space:pre-line}blockquote p:last-of-type{margin:0}
+blockquote mark{background:light-dark(#ffe9a8,#5a4a14);color:inherit;padding:0 2px}
+blockquote small{display:block;margin-top:8px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.hint{color:var(--muted);font-size:13px;margin:16px 0 0}
+aside{display:grid;gap:18px;align-content:start}
+aside>div{padding:18px 20px}
+aside h2{font-size:17px;margin:0 0 12px;font-weight:800}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.bars{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px}
+.bars span{color:var(--muted)}
+.bars .bar{grid-column:1/-1;height:8px;background:var(--bg);border-radius:9px;overflow:hidden;display:flex}
+.bars .bar i{height:100%;background:var(--teal)}.bars .bar u{height:100%;background:light-dark(#9fcfd3,#2d6a70)}
+.big{font-size:44px;font-weight:800;line-height:1}
+.sum{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 20px}.sum div span{display:block;color:var(--muted);font-size:14px}
+.fehler{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.fehler li{padding:12px 14px;border-radius:8px;background:var(--claret-soft)}
+.fehler li small{display:block;color:var(--muted);margin-top:4px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--teal);margin-right:5px;vertical-align:-1px}
+.legend i.u{background:light-dark(#9fcfd3,#2d6a70)}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Berufsrecht-Quiz</h1>
+  <p>Steuerberaterexamen · Fragen mit Gesetzestext</p>
+</header>
+<main class="band">
+  <section id="quiz" aria-live="polite"><p>Fragen werden geladen …</p></section>
+  <aside>
+    <div>
+      <h2>Neue Runde</h2>
+      <label for="modus">Fragen</label>
+      <select id="modus"></select>
+      <label for="laenge">Länge</label>
+      <select id="laenge"><option value="10">10 Fragen</option><option value="20">20 Fragen</option><option value="999">Alle</option></select>
+      <div class="row"><button class="btn" id="start">Runde starten</button></div>
+    </div>
+    <div>
+      <h2>Lernstand</h2>
+      <ul class="bars" id="stand"></ul>
+      <div class="legend"><span><i></i>sicher</span><span><i class="u"></i>begonnen</span></div>
+      <p class="note" id="faellig"></p>
+      <div class="row"><button class="btn ghost" id="reset">Lernstand löschen</button></div>
+    </div>
+    <div>
+      <h2>Über die Fragen</h2>
+      <p class="note" id="info" style="margin:0">Jede Antwort stützt sich auf eine Vorschrift. Ein Klick auf die Quelle zeigt den Wortlaut, die tragende Stelle ist markiert. Lernhilfe, keine Rechtsberatung.</p>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KEY = 'berufsrecht-quiz-v1';
+const TAGE = [0, 1, 3, 7, 14, 30]; // Wiederholungsabstand je Karteikasten-Fach
+const tag = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
+
+let fragen = [], normen = {}, lern = {}, runde = null;
+try { lern = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { lern = {}; }
+const speichern = () => { try { localStorage.setItem(KEY, JSON.stringify(lern)); } catch {} };
+
+const mischen = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const faellig = q => { const l = lern[q.id]; return !l || l.due <= tag(); };
+
+function themen() { return [...new Set(fragen.map(q => q.thema))]; }
+
+function modusOptionen() {
+  const sel = $('#modus'), alt = sel.value;
+  const nFaellig = fragen.filter(faellig).length;
+  sel.innerHTML = `<option value="mix">Gemischt (${fragen.length})</option><option value="faellig">Fällig zur Wiederholung (${nFaellig})</option>`
+    + themen().map(t => `<option value="t:${esc(t)}">${esc(t)} (${fragen.filter(q => q.thema === t).length})</option>`).join('');
+  if (alt) sel.value = alt;
+}
+
+function lernstand() {
+  $('#stand').innerHTML = themen().map(t => {
+    const qs = fragen.filter(q => q.thema === t);
+    const sicher = qs.filter(q => (lern[q.id]?.box || 0) >= 3).length;
+    const begonnen = qs.filter(q => lern[q.id] && (lern[q.id].box || 0) < 3 && lern[q.id].right > 0).length;
+    return `<li>${esc(t)}<span>${sicher}/${qs.length}</span><div class="bar"><i style="width:${sicher / qs.length * 100}%"></i><u style="width:${begonnen / qs.length * 100}%"></u></div></li>`;
+  }).join('');
+  const n = fragen.filter(faellig).length;
+  $('#faellig').textContent = n ? `${n} Fragen sind heute fällig.` : 'Heute ist nichts fällig.';
+  modusOptionen();
+}
+
+function starten() {
+  const m = $('#modus').value, n = +$('#laenge').value;
+  let pool = m === 'faellig' ? fragen.filter(faellig) : m.startsWith('t:') ? fragen.filter(q => q.thema === m.slice(2)) : fragen;
+  if (!pool.length) pool = fragen;
+  // unsichere Fragen zuerst, innerhalb gleicher Stufe zufällig
+  pool = mischen(pool).sort((a, b) => (lern[a.id]?.box || 0) - (lern[b.id]?.box || 0)).slice(0, n);
+  runde = { ids: mischen(pool).map(q => q.id), i: 0, antworten: [] };
+  zeigen();
+}
+
+function aktuelle() { return fragen.find(q => q.id === runde.ids[runde.i]); }
+
+function zeigen() {
+  const q = aktuelle();
+  if (!q) return ende();
+  if (!runde.reihenfolge || runde.reihenfolgeFuer !== q.id) { runde.reihenfolge = mischen(q.optionen.map((_, i) => i)); runde.reihenfolgeFuer = q.id; runde.gewaehlt = null; }
+  const n = runde.ids.length;
+  $('#quiz').innerHTML = `
+    <div class="meta"><span>Frage ${runde.i + 1} von ${n}</span><span class="chip">${esc(q.thema)}</span>${q.fall ? '<span class="chip">Fall</span>' : ''}${q.geprueft ? '' : '<span title="Noch nicht von einem Fachautor gegen den Gesetzestext geprüft">Entwurf, ungeprüft</span>'}</div>
+    <div class="prog"><i style="width:${runde.i / n * 100}%"></i></div>
+    <h2 id="frage">${esc(q.frage)}</h2>
+    <div id="opts">${runde.reihenfolge.map((o, k) => `<button data-o="${o}" id="opt-${k}"><b>${'ABCD'[k]}</b><span>${esc(q.optionen[o])}</span></button>`).join('')}</div>
+    <div id="fbwrap"></div>
+    <p class="hint">Tasten 1–4 zum Antworten, Enter für weiter.</p>`;
+  if (runde.gewaehlt !== null) auswerten(runde.gewaehlt, true); else $('#opt-0').focus({ preventScroll: true });
+}
+
+function auswerten(o, wieder) {
+  const q = aktuelle(), richtig = o === q.richtig;
+  runde.gewaehlt = o;
+  document.querySelectorAll('#opts button').forEach(b => {
+    const v = +b.dataset.o; b.disabled = true;
+    if (v === q.richtig) b.classList.add('ok'); else if (v === o) b.classList.add('bad');
+  });
+  if (!wieder) {
+    runde.antworten.push({ id: q.id, richtig });
+    const l = lern[q.id] || { box: 0, right: 0, seen: 0 };
+    l.seen++; if (richtig) { l.right++; l.box = Math.min(l.box + 1, TAGE.length - 1); } else l.box = 0;
+    l.due = tag() + TAGE[l.box]; lern[q.id] = l; speichern(); lernstand();
+  }
+  const letzte = runde.i === runde.ids.length - 1;
+  $('#fbwrap').innerHTML = `<div id="fb" class="${richtig ? '' : 'falsch'}">
+      <h3>${richtig ? 'Richtig.' : 'Leider falsch.'}</h3>
+      <p>${esc(q.erklaerung)}</p>
+      <button class="quelle" id="qbtn" aria-expanded="false">Quelle: ${esc(q.fundstelle || q.norm)}</button>
+      <div id="qtext"></div>
+    </div>
+    <div class="row"><button class="btn" id="weiter">${letzte ? 'Ergebnis ansehen' : 'Weiter'}</button></div>`;
+  $('#weiter').focus({ preventScroll: true });
+}
+
+function quelle() {
+  const q = aktuelle(), box = $('#qtext'), btn = $('#qbtn');
+  if (box.innerHTML) { box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); return; }
+  btn.setAttribute('aria-expanded', 'true');
+  const n = normen[q.norm];
+  const markiere = t => {
+    let h = esc(t);
+    if (q.beleg) { const b = esc(q.beleg); const i = h.indexOf(b); if (i >= 0) h = h.slice(0, i) + '<mark>' + b + '</mark>' + h.slice(i + b.length); }
+    return h;
+  };
+  box.innerHTML = n
+    ? `<blockquote><strong>${esc(n.nr)} ${esc(n.gesetz)} – ${esc(n.titel)}</strong>${n.text.map(t => `<p>${markiere(t)}</p>`).join('')}<small>Quelle: <a href="${esc(n.url)}" target="_blank" rel="noopener">gesetze-im-internet.de</a>${n.stand ? ' · ' + esc(n.stand) : ''}</small></blockquote>`
+    : `<blockquote>${q.beleg ? `<p><mark>${esc(q.beleg)}</mark></p>` : ''}<small>Der Normtext ist noch nicht importiert.</small></blockquote>`;
+}
+
+function ende() {
+  const a = runde.antworten, r = a.filter(x => x.richtig).length;
+  const falsch = a.filter(x => !x.richtig).map(x => fragen.find(q => q.id === x.id));
+  $('#quiz').innerHTML = `
+    <div class="meta"><span>Runde beendet</span></div>
+    <div class="sum"><div><span>Richtig</span><b class="big">${r}/${a.length}</b></div><div><span>Quote</span><b class="big">${a.length ? Math.round(r / a.length * 100) : 0} %</b></div></div>
+    ${falsch.length ? `<h3>Zum Wiederholen</h3><ul class="fehler">${falsch.map(q => `<li>${esc(q.frage)}<small>${esc(q.fundstelle || q.norm)} · richtig: ${esc(q.optionen[q.richtig])}</small></li>`).join('')}</ul>` : '<p>Alles richtig. Die Fragen kommen nach und nach zur Wiederholung zurück.</p>'}
+    <div class="row"><button class="btn ghost" id="nochmal">Falsche wiederholen</button><button class="btn" id="neu">Neue Runde</button></div>`;
+  runde.falsch = falsch.map(q => q.id);
+  if (!falsch.length) $('#nochmal').remove();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.o !== undefined && runde && runde.gewaehlt === null) auswerten(+t.dataset.o);
+  else if (t.id === 'weiter') { runde.i++; zeigen(); }
+  else if (t.id === 'qbtn') quelle();
+  else if (t.id === 'start' || t.id === 'neu') starten();
+  else if (t.id === 'nochmal') { runde = { ids: mischen(runde.falsch), i: 0, antworten: [] }; zeigen(); }
+  else if (t.id === 'reset') {
+    if (t.dataset.sicher) { lern = {}; speichern(); lernstand(); t.textContent = 'Lernstand löschen'; delete t.dataset.sicher; }
+    else { t.dataset.sicher = 1; t.textContent = 'Wirklich löschen?'; }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!runde || e.target.tagName === 'SELECT') return;
+  if (runde.gewaehlt === null && /^[1-4]$/.test(e.key)) { const b = $('#opt-' + (e.key - 1)); if (b) b.click(); }
+  else if (e.key === 'Enter' && $('#weiter') && document.activeElement?.id !== 'weiter') $('#weiter').click();
+});
+
+window.claude?.hot?.snapshot?.(() => ({ runde }));
+const boot = data => {
+  Promise.all([fetch('fragen.json').then(r => r.json()), fetch('normen.json').then(r => r.ok ? r.json() : { normen: {} }).catch(() => ({ normen: {} }))])
+    .then(([f, n]) => {
+      fragen = f.fragen; normen = n.normen || {};
+      if (n.stand) $('#info').textContent += ` Gesetzestexte importiert am ${new Date(n.stand + 'T12:00').toLocaleDateString('de-DE')}.`;
+      lernstand();
+      if (data?.runde?.ids?.every(id => fragen.some(q => q.id === id))) { runde = data.runde; zeigen(); } else starten();
+    })
+    .catch(() => { $('#quiz').innerHTML = '<p>Die Fragen konnten nicht geladen werden. Bitte die Seite über einen Webserver öffnen, z. B. mit <code>npx serve</code>.</p>'; });
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

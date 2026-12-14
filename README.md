@@ -39,3 +39,7 @@ Speichern von PDF und Prüfungsdatei nutzt auf claude.ai die Download-Funktion v
 ## Status
 
 Prototyp. Es fehlen: Login und Bezahlung, ein echter Server-Upload (bewusst nicht, wegen local-first), Belege als Dateien im Paket, die übrigen Ausbaustufen aus dem Konzept.
+
+## Weitere Prototypen
+
+- [`berufsrecht-quiz/`](berufsrecht-quiz/) – Quiz zum Berufsrecht der Steuerberater (Prüfungsvorbereitung StB-Examen)
