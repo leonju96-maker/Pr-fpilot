@@ -96,7 +96,7 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;bor
     </div>
     <div>
       <h2>Über die Fragen</h2>
-      <p class="note" id="info" style="margin:0">Jede Antwort stützt sich auf eine Vorschrift. Ein Klick auf die Quelle zeigt den Wortlaut, die tragende Stelle ist markiert. Lernhilfe, keine Rechtsberatung.</p>
+      <p class="note" id="info" style="margin:0">Jede Antwort stützt sich auf eine Vorschrift. Ein Klick auf die Quelle zeigt den Wortlaut, die tragende Stelle ist markiert. Prototyp: Die Fragen sind am Gesetzestext belegt, aber noch nicht von einer Fachautorin freigegeben. Lernhilfe, keine Rechtsberatung.</p>
     </div>
   </aside>
 </main>
@@ -155,7 +155,7 @@ function zeigen() {
   if (!runde.reihenfolge || runde.reihenfolgeFuer !== q.id) { runde.reihenfolge = mischen(q.optionen.map((_, i) => i)); runde.reihenfolgeFuer = q.id; runde.gewaehlt = null; }
   const n = runde.ids.length;
   $('#quiz').innerHTML = `
-    <div class="meta"><span>Frage ${runde.i + 1} von ${n}</span><span class="chip">${esc(q.thema)}</span>${q.fall ? '<span class="chip">Fall</span>' : ''}${q.geprueft ? '' : '<span title="Noch nicht von einem Fachautor gegen den Gesetzestext geprüft">Entwurf, ungeprüft</span>'}</div>
+    <div class="meta"><span>Frage ${runde.i + 1} von ${n}</span><span class="chip">${esc(q.thema)}</span>${q.fall ? '<span class="chip">Fall</span>' : ''}${q.beleg ? '' : '<span title="Noch nicht gegen den Gesetzestext abgeglichen">Noch ohne Beleg</span>'}</div>
     <div class="prog"><i style="width:${runde.i / n * 100}%"></i></div>
     <h2 id="frage">${esc(q.frage)}</h2>
     <div id="opts">${runde.reihenfolge.map((o, k) => `<button data-o="${o}" id="opt-${k}"><b>${'ABCD'[k]}</b><span>${esc(q.optionen[o])}</span></button>`).join('')}</div>

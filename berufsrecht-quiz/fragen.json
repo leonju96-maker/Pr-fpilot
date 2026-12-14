@@ -13,10 +13,10 @@
     "Jede Person mit einem abgeschlossenen wirtschaftswissenschaftlichen Studium"
    ],
    "richtig": 0,
-   "erklaerung": "§ 3 StBerG nennt neben Steuerberatern und Steuerbevollmächtigten auch Rechtsanwälte, niedergelassene europäische Rechtsanwälte, Wirtschaftsprüfer und vereidigte Buchprüfer sowie bestimmte Berufsausübungsgesellschaften. Lohnsteuerhilfevereine sind nur beschränkt befugt (§ 4 Nr. 11 StBerG), ein Studium allein begründet keine Befugnis.",
+   "erklaerung": "§ 3 Satz 1 Nr. 1 StBerG nennt Steuerberater, Steuerbevollmächtigte, Rechtsanwälte, niedergelassene europäische Rechtsanwälte, Wirtschaftsprüfer und vereidigte Buchprüfer; Nr. 2 und 3 ergänzen Berufsausübungsgesellschaften. Lohnsteuerhilfevereine sind nur beschränkt befugt (§ 4 StBerG), ein Studium allein begründet keine Befugnis.",
    "norm": "StBerG § 3",
-   "fundstelle": "§ 3 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 3 Satz 1 Nr. 1 StBerG",
+   "beleg": "Steuerberater, Steuerbevollmächtigte, Rechtsanwälte, niedergelassene europäische Rechtsanwälte, Wirtschaftsprüfer und vereidigte Buchprüfer",
    "geprueft": false
   },
   {
@@ -30,10 +30,10 @@
     "Zulässig, weil das Ausfüllen von Formularen keine Hilfeleistung in Steuersachen ist."
    ],
    "richtig": 0,
-   "erklaerung": "Nach § 5 StBerG dürfen andere als die in §§ 3, 3a, 4 StBerG genannten Personen und Vereinigungen keine geschäftsmäßige Hilfe in Steuersachen leisten. Geschäftsmäßig handelt bereits, wer die Tätigkeit selbständig und mit Wiederholungsabsicht ausübt; eine Mandantenzahl oder das Einreichen beim Finanzamt spielt dafür keine Rolle.",
+   "erklaerung": "Nach § 5 Abs. 1 StBerG dürfen nur die dort genannten Befugten geschäftsmäßig Hilfe in Steuersachen leisten. Geschäftsmäßig handelt bereits, wer die Tätigkeit selbständig und mit Wiederholungsabsicht ausübt; eine Mandantenzahl oder das Einreichen beim Finanzamt spielt keine Rolle. Ausgenommen ist nach § 6 Abs. 1 Nr. 2 StBerG nur unentgeltliche Hilfe – hier geht es aber um Honorar.",
    "norm": "StBerG § 5",
-   "fundstelle": "§ 5 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 5 Abs. 1 StBerG",
+   "beleg": "dürfen nicht geschäftsmäßig Hilfe in Steuersachen leisten",
    "geprueft": false,
    "fall": true
   },
@@ -42,16 +42,16 @@
    "thema": "Befugnis zur Hilfeleistung",
    "frage": "Wozu ist ein Lohnsteuerhilfeverein befugt?",
    "optionen": [
-    "Zur beschränkten Hilfeleistung in Steuersachen für seine Mitglieder in den in § 4 Nr. 11 StBerG genannten Fällen",
+    "Ihren Mitgliedern Hilfe in Steuersachen zu leisten, wenn diese vor allem Einkünfte aus nichtselbständiger Arbeit erzielen – nicht aber bei Gewinneinkünften",
     "Zur unbeschränkten Hilfeleistung in Steuersachen für jedermann",
-    "Zur Steuerberatung von Gewerbetreibenden und Freiberuflern",
+    "Zur Steuerberatung von Gewerbetreibenden und Freiberuflern, die Mitglied sind",
     "Nur zur Beratung von Arbeitgebern bei der Lohnsteuer-Anmeldung"
    ],
    "richtig": 0,
-   "erklaerung": "Lohnsteuerhilfevereine haben nur eine beschränkte Befugnis nach § 4 Nr. 11 StBerG. Sie dürfen ausschließlich ihre Mitglieder beraten, und zwar im Wesentlichen bei Einkünften aus nichtselbständiger Arbeit und den dort genannten weiteren Einkünften. Gewinneinkünfte sind ausgeschlossen.",
+   "erklaerung": "§ 4 Abs. 1 StBerG erlaubt Lohnsteuerhilfevereinen die Hilfe für ihre Mitglieder bei Einkünften aus nichtselbständiger Arbeit und bestimmten sonstigen Einkünften nach § 22 EStG. Nach § 4 Abs. 3 StBerG sind sie nicht befugt, wenn das Mitglied Einkünfte aus Land- und Forstwirtschaft, Gewerbebetrieb oder selbständiger Arbeit erzielt oder umsatzsteuerpflichtige Umsätze ausführt (mit Ausnahme bestimmter steuerfreier Einnahmen).",
    "norm": "StBerG § 4",
-   "fundstelle": "§ 4 Nr. 11 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 4 Abs. 1 und 3 StBerG",
+   "beleg": "Lohnsteuerhilfevereine sind nicht zur geschäftsmäßigen Hilfeleistung in Steuersachen befugt, wenn das Mitglied Einkünfte aus Land- und Forstwirtschaft, aus Gewerbebetrieb oder aus selbständiger Arbeit erzielt",
    "geprueft": false
   },
   {
@@ -59,16 +59,16 @@
    "thema": "Befugnis zur Hilfeleistung",
    "frage": "Eine Steuerfachangestellte mit mehrjähriger Berufserfahrung in der Buchhaltung möchte sich selbständig machen. Welche Tätigkeiten darf sie ohne Bestellung als Steuerberaterin übernehmen?",
    "optionen": [
-    "Das Buchen laufender Geschäftsvorfälle, die laufende Lohnabrechnung und das Fertigen der Lohnsteuer-Anmeldungen, wenn sie die Voraussetzungen des § 6 Nr. 4 StBerG erfüllt",
+    "Das Anlegen von Kontenplänen, das Buchen laufender Geschäftsvorfälle, die laufende Lohnabrechnung und das Fertigen der Lohnsteuer-Anmeldung",
     "Zusätzlich die Erstellung von Jahresabschlüssen und betrieblichen Steuererklärungen",
     "Keine, denn jede Buchführung für Dritte ist Steuerberatern vorbehalten",
     "Alle Tätigkeiten, sofern das Finanzamt zustimmt"
    ],
    "richtig": 0,
-   "erklaerung": "§ 6 Nr. 4 StBerG nimmt das Buchen laufender Geschäftsvorfälle, die laufende Lohnabrechnung und das Fertigen der Lohnsteuer-Anmeldungen vom Verbot aus, wenn die Person eine kaufmännische Abschlussprüfung (oder gleichwertige Vorbildung) und eine praktische Tätigkeit im Buchhaltungswesen nachweist. Einrichtung der Buchführung, Jahresabschluss und Steuererklärungen bleiben vorbehalten.",
+   "erklaerung": "§ 6 Abs. 1 Nr. 1 StBerG nimmt diese Tätigkeiten vom Verbot aus, wenn sie in der Verantwortung einer Person liegen, die nach einer kaufmännischen Abschlussprüfung (oder gleichwertigen Vorbildung) mindestens drei Jahre mit mindestens 16 Wochenstunden im Buchhaltungswesen praktisch tätig war. Jahresabschluss und Steuererklärungen bleiben den Befugten vorbehalten.",
    "norm": "StBerG § 6",
-   "fundstelle": "§ 6 Nr. 4 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 6 Abs. 1 Nr. 1 StBerG",
+   "beleg": "das Anlegen von Kontenplänen, das Buchen laufender Geschäftsvorfälle, die laufende Lohnabrechnung und das Fertigen der Lohnsteuer-Anmeldung",
    "geprueft": false,
    "fall": true
   },
@@ -83,10 +83,10 @@
     "Eine mündliche Prüfung mit Kurzvortrag, die schriftliche Prüfung entfällt bei Berufserfahrung"
    ],
    "richtig": 0,
-   "erklaerung": "Die Prüfung gliedert sich nach § 37 StBerG in eine schriftliche Prüfung mit drei Aufsichtsarbeiten und eine mündliche Prüfung. Zur mündlichen Prüfung gehört der Kurzvortrag; die Einzelheiten regelt die DVStB.",
+   "erklaerung": "Die Prüfung gliedert sich nach § 37 Abs. 2 StBerG in einen schriftlichen Teil aus drei Aufsichtsarbeiten und eine mündliche Prüfung. Die schriftliche Prüfung kann auch elektronisch durchgeführt werden. Zur mündlichen Prüfung gehört der Kurzvortrag; Einzelheiten regelt die DVStB.",
    "norm": "StBerG § 37",
-   "fundstelle": "§ 37 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 37 Abs. 2 StBerG",
+   "beleg": "Die Prüfung gliedert sich in einen schriftlichen Teil aus drei Aufsichtsarbeiten und eine mündliche Prüfung.",
    "geprueft": false
   },
   {
@@ -100,10 +100,10 @@
     "Verbrauch- und Verkehrsteuern sowie Grundzüge des Zollrechts"
    ],
    "richtig": 0,
-   "erklaerung": "§ 37 Abs. 3 StBerG zählt die Prüfungsgebiete abschließend auf, darunter Berufsrecht, Volkswirtschaft sowie Verbrauch- und Verkehrsteuern mit Grundzügen des Zollrechts. Arbeitsrecht ist kein eigenes Prüfungsgebiet.",
+   "erklaerung": "§ 37 Abs. 3 StBerG zählt acht Prüfungsgebiete auf, darunter Berufsrecht, Volkswirtschaft sowie Verbrauch- und Verkehrsteuern mit Grundzügen des Zollrechts. Arbeitsrecht gehört nicht dazu. Es müssen nicht sämtliche Gebiete Gegenstand der Prüfung sein.",
    "norm": "StBerG § 37",
    "fundstelle": "§ 37 Abs. 3 StBerG",
-   "beleg": "",
+   "beleg": "Verbrauch- und Verkehrsteuern, Grundzüge des Zollrechts,",
    "geprueft": false
   },
   {
@@ -117,27 +117,27 @@
     "Bilanzbuchhalter mit mindestens zehn Jahren Berufserfahrung"
    ],
    "richtig": 0,
-   "erklaerung": "Nach § 37a Abs. 1 StBerG können Wirtschaftsprüfer und vereidigte Buchprüfer die Prüfung in verkürzter Form ablegen; geprüft werden dann vor allem die steuerrechtlichen Gebiete, die nicht schon Gegenstand des WP- bzw. vBP-Examens waren.",
+   "erklaerung": "Nach § 37a Abs. 1 StBerG können Wirtschaftsprüfer und vereidigte Buchprüfer sowie Bewerber mit bestandenem WP- oder vBP-Examen auf Antrag die Prüfung in verkürzter Form ablegen. Die Gebiete Handels- und Gesellschaftsrecht, Betriebswirtschaft und Volkswirtschaft (§ 37 Abs. 3 Nr. 5 bis 7) entfallen; geschrieben werden zwei statt drei Aufsichtsarbeiten.",
    "norm": "StBerG § 37a",
    "fundstelle": "§ 37a Abs. 1 StBerG",
-   "beleg": "",
+   "beleg": "Wirtschaftsprüfer und vereidigte Buchprüfer sowie Bewerber, die die Prüfung als Wirtschaftsprüfer oder vereidigter Buchprüfer bestanden haben, können auf Antrag die Steuerberaterprüfung in verkürzter Form ablegen.",
    "geprueft": false
   },
   {
    "id": "bestellung-erloeschen",
    "thema": "Bestellung und Erlöschen",
-   "frage": "Wodurch erlischt die Bestellung als Steuerberater nach § 47 StBerG?",
+   "frage": "Wodurch erlischt die Bestellung als Steuerberater nach § 45 StBerG?",
    "optionen": [
-    "Durch Tod, Verzicht, rechtskräftige Ausschließung aus dem Beruf sowie Rücknahme oder Widerruf der Bestellung",
+    "Durch Tod, Verzicht gegenüber der Steuerberaterkammer und rechtskräftige Ausschließung aus dem Beruf",
     "Automatisch mit Vollendung des 70. Lebensjahres",
     "Durch Verlegung der beruflichen Niederlassung in einen anderen Kammerbezirk",
     "Automatisch, wenn der Kammerbeitrag zwei Jahre nicht gezahlt wurde"
    ],
    "richtig": 0,
-   "erklaerung": "§ 47 StBerG nennt abschließend Tod, Verzicht gegenüber der Kammer, rechtskräftige Ausschließung aus dem Beruf und die bestandskräftige Rücknahme oder den Widerruf der Bestellung. Eine Altersgrenze gibt es nicht; ein Kammerwechsel lässt die Bestellung unberührt.",
-   "norm": "StBerG § 47",
-   "fundstelle": "§ 47 StBerG",
-   "beleg": "",
+   "erklaerung": "§ 45 Abs. 1 StBerG nennt Tod, Verzicht gegenüber der zuständigen Steuerberaterkammer, rechtskräftige Ausschließung aus dem Beruf und die rechtskräftige Rücknahme der Prüfungsentscheidung. Rücknahme und Widerruf der Bestellung regelt § 46 StBerG gesondert. Eine Altersgrenze gibt es nicht; wer aus Altersgründen verzichtet, kann die Erlaubnis erhalten, den Zusatz „im Ruhestand“ zu führen (§ 47 Abs. 2 StBerG).",
+   "norm": "StBerG § 45",
+   "fundstelle": "§ 45 Abs. 1 StBerG",
+   "beleg": "Verzicht gegenüber der zuständigen Steuerberaterkammer,",
    "geprueft": false
   },
   {
@@ -151,10 +151,10 @@
     "Das Finanzamt verhängt ein Berufsverbot für die Dauer des Insolvenzverfahrens."
    ],
    "richtig": 0,
-   "erklaerung": "Vermögensverfall ist nach § 46 Abs. 2 StBerG ein Widerrufsgrund. Er wird vermutet, wenn ein Insolvenzverfahren eröffnet oder der Berufsangehörige in das Schuldnerverzeichnis eingetragen ist. Der Widerruf unterbleibt nur, wenn die Interessen der Auftraggeber nicht gefährdet sind. Zuständig ist die Steuerberaterkammer, nicht das Finanzamt.",
+   "erklaerung": "Vermögensverfall ist nach § 46 Abs. 2 Nr. 4 StBerG ein Widerrufsgrund. Er wird vermutet, wenn ein Insolvenzverfahren eröffnet oder der Berufsangehörige in das Schuldnerverzeichnis eingetragen ist. Der Widerruf unterbleibt nur, wenn die Interessen der Auftraggeber nicht gefährdet sind. Zuständig ist nach § 46 Abs. 4 StBerG die Steuerberaterkammer, nicht das Finanzamt.",
    "norm": "StBerG § 46",
-   "fundstelle": "§ 46 Abs. 2 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 46 Abs. 2 Nr. 4 StBerG",
+   "beleg": "ein Vermögensverfall wird vermutet, wenn ein Insolvenzverfahren über das Vermögen des Steuerberaters oder Steuerbevollmächtigten eröffnet",
    "geprueft": false,
    "fall": true
   },
@@ -169,10 +169,10 @@
     "Die Umwandlung seiner Bestellung in eine Bestellung als Steuerbevollmächtigter"
    ],
    "richtig": 0,
-   "erklaerung": "Selbständige Steuerberater müssen nach § 67 StBerG angemessen gegen Haftpflichtgefahren versichert sein. Wer die vorgeschriebene Versicherung nicht unterhält, dessen Bestellung ist nach § 46 Abs. 2 StBerG zu widerrufen.",
+   "erklaerung": "Selbständige Steuerberater müssen sich nach § 67 Abs. 1 StBerG gegen Haftpflichtgefahren für Vermögensschäden versichern und die Versicherung während der Bestellung aufrechterhalten. Wer die vorgeschriebene Versicherung nicht unterhält, dessen Bestellung ist nach § 46 Abs. 2 Nr. 3 StBerG zu widerrufen.",
    "norm": "StBerG § 46",
-   "fundstelle": "§ 46 Abs. 2 i. V. m. § 67 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 46 Abs. 2 Nr. 3 i. V. m. § 67 StBerG",
+   "beleg": "nicht die vorgeschriebene Haftpflichtversicherung gegen die Haftpflichtgefahren aus seiner Berufstätigkeit unterhält;",
    "geprueft": false,
    "fall": true
   },
@@ -187,10 +187,10 @@
     "Die Bezeichnung darf erst nach fünf Jahren Berufserfahrung geführt werden."
    ],
    "richtig": 0,
-   "erklaerung": "§ 43 StBerG verpflichtet dazu, im beruflichen Verkehr die Berufsbezeichnung zu führen. Sie ist geschützt: Andere dürfen sie nicht führen, und Zusätze sind nur in den gesetzlich zugelassenen Grenzen erlaubt, etwa Fachberaterbezeichnungen oder akademische Grade.",
+   "erklaerung": "Nach § 43 Abs. 1 StBerG haben die Berufsangehörigen im beruflichen Verkehr die Berufsbezeichnung zu führen; Frauen können „Steuerberaterin“ wählen. Weitere Berufsbezeichnungen sind nur erlaubt, wenn sie amtlich verliehen sind, Hinweise auf akademische Grade sind zulässig (§ 43 Abs. 2 und 3 StBerG).",
    "norm": "StBerG § 43",
-   "fundstelle": "§ 43 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 43 Abs. 1 StBerG",
+   "beleg": "Die Berufsangehörigen haben im beruflichen Verkehr die Berufsbezeichnung zu führen.",
    "geprueft": false
   },
   {
@@ -207,7 +207,7 @@
    "erklaerung": "§ 57 Abs. 1 StBerG verlangt, den Beruf unabhängig, eigenverantwortlich, gewissenhaft, verschwiegen und unter Verzicht auf berufswidrige Werbung auszuüben. „Unparteiisch“ ist eine Pflicht des Wirtschaftsprüfers bei Prüfungen und Gutachten (§ 43 WPO) – ein typischer Verwechslungsfehler.",
    "norm": "StBerG § 57",
    "fundstelle": "§ 57 Abs. 1 StBerG",
-   "beleg": "",
+   "beleg": "unabhängig, eigenverantwortlich, gewissenhaft, verschwiegen und unter Verzicht auf berufswidrige Werbung auszuüben",
    "geprueft": false
   },
   {
@@ -224,7 +224,7 @@
    "erklaerung": "Die allgemeine Fortbildungspflicht steht in § 57 Abs. 2a StBerG. Für Fachberater gelten zusätzlich besondere Nachweispflichten nach der Fachberaterordnung.",
    "norm": "StBerG § 57",
    "fundstelle": "§ 57 Abs. 2a StBerG",
-   "beleg": "",
+   "beleg": "Steuerberater und Steuerbevollmächtigte sind verpflichtet, sich fortzubilden.",
    "geprueft": false
   },
   {
@@ -241,7 +241,7 @@
    "erklaerung": "Nach § 63 StBerG hat ein Steuerberater, der einen Auftrag nicht annehmen will, die Ablehnung unverzüglich zu erklären. Verzögert er die Erklärung schuldhaft, muss er den daraus entstehenden Schaden ersetzen, etwa wenn eine Frist verstreicht. Einen Annahmezwang gibt es nicht, eine Begründung ist nicht nötig.",
    "norm": "StBerG § 63",
    "fundstelle": "§ 63 StBerG",
-   "beleg": "",
+   "beleg": "haben die Ablehnung unverzüglich zu erklären. Sie haben den Schaden zu ersetzen, der aus einer schuldhaften Verzögerung dieser Erklärung entsteht.",
    "geprueft": false,
    "fall": true
   },
@@ -256,10 +256,10 @@
     "Nach einer Gebührentabelle, die jede Steuerberaterkammer selbst festlegt"
    ],
    "richtig": 0,
-   "erklaerung": "§ 64 StBerG bindet Steuerberater an eine Gebührenordnung, die das Bundesministerium der Finanzen durch Rechtsverordnung erlässt. Das ist die StBVV. Für Tätigkeiten außerhalb ihres Anwendungsbereichs, etwa die Wirtschaftsberatung, gilt das BGB.",
+   "erklaerung": "§ 64 Abs. 1 StBerG bindet Steuerberater an eine Gebührenordnung, die das Bundesministerium der Finanzen mit Zustimmung des Bundesrates durch Rechtsverordnung erlässt; das ist die StBVV. Die Gebühren richten sich nach Zeitaufwand, Wert des Objekts und Art der Aufgabe.",
    "norm": "StBerG § 64",
-   "fundstelle": "§ 64 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 64 Abs. 1 StBerG",
+   "beleg": "an eine Gebührenordnung gebunden, die das Bundesministerium der Finanzen durch Rechtsverordnung mit Zustimmung des Bundesrates erläßt",
    "geprueft": false
   },
   {
@@ -276,7 +276,7 @@
    "erklaerung": "Nach § 62 StBerG haben Steuerberater die bei ihnen beschäftigten Personen in Textform zur Verschwiegenheit zu verpflichten und sie dabei über die strafrechtlichen Folgen einer Pflichtverletzung zu belehren. Eine Vereidigung durch die Kammer gibt es nicht.",
    "norm": "StBerG § 62",
    "fundstelle": "§ 62 StBerG",
-   "beleg": "",
+   "beleg": "haben die von ihnen beschäftigten Personen in Textform zur Verschwiegenheit zu verpflichten und sie dabei über die strafrechtlichen Folgen einer Pflichtverletzung zu belehren",
    "geprueft": false,
    "fall": true
   },
@@ -285,16 +285,16 @@
    "thema": "Verschwiegenheit",
    "frage": "Ein externer IT-Dienstleister soll den Kanzleiserver mit Mandantendaten warten. Was ist berufsrechtlich erforderlich?",
    "optionen": [
-    "Den Dienstleister sorgfältig auswählen, in Textform zur Verschwiegenheit verpflichten und ihm nur den erforderlichen Zugang eröffnen",
+    "Den Dienstleister sorgfältig auswählen, den Vertrag in Textform schließen, ihn darin zur Verschwiegenheit verpflichten und ihm nur den erforderlichen Zugang eröffnen",
     "Jeder Mandant muss vorher ausdrücklich schriftlich einwilligen, sonst ist die Wartung verboten",
     "Nichts, IT-Dienstleister unterliegen automatisch der Verschwiegenheit nach dem StBerG",
     "Die Steuerberaterkammer muss den Dienstleister zuvor zulassen"
    ],
    "richtig": 0,
-   "erklaerung": "§ 62a StBerG erlaubt es, Dienstleistern den Zugang zu geschützten Tatsachen zu eröffnen, soweit das für die Dienstleistung erforderlich ist. Der Dienstleister ist sorgfältig auszuwählen und in Textform zur Verschwiegenheit zu verpflichten. Eine Einwilligung jedes Mandanten ist nur in den besonderen Fällen der Vorschrift nötig, etwa bei Leistungen, die unmittelbar einem einzelnen Mandat dienen.",
+   "erklaerung": "§ 62a StBerG erlaubt, Dienstleistern Zugang zu geschützten Tatsachen zu eröffnen, soweit das erforderlich ist (Abs. 1). Der Dienstleister ist sorgfältig auszuwählen (Abs. 2); der Vertrag bedarf der Textform und muss ihn unter Belehrung über die strafrechtlichen Folgen zur Verschwiegenheit verpflichten (Abs. 3). Eine Einwilligung des Mandanten ist nur nötig, wenn die Dienstleistung unmittelbar einem einzelnen Mandat dient (Abs. 5) – die Serverwartung dient der ganzen Kanzlei.",
    "norm": "StBerG § 62a",
-   "fundstelle": "§ 62a StBerG",
-   "beleg": "",
+   "fundstelle": "§ 62a Abs. 1 bis 3 und 5 StBerG",
+   "beleg": "Steuerberater und Steuerbevollmächtigte sind verpflichtet, den Dienstleister sorgfältig auszuwählen.",
    "geprueft": false,
    "fall": true
   },
@@ -330,7 +330,7 @@
    "erklaerung": "§ 57a StBerG erlaubt Werbung, soweit sie sachlich über die berufliche Tätigkeit unterrichtet und nicht auf einen Auftrag im Einzelfall zielt. Ein generelles Werbeverbot besteht seit Langem nicht mehr; berufswidrig ist nur Werbung, die diese Grenzen überschreitet.",
    "norm": "StBerG § 57a",
    "fundstelle": "§ 57a StBerG",
-   "beleg": "",
+   "beleg": "Werbung ist nur erlaubt, soweit sie über die berufliche Tätigkeit in Form und Inhalt sachlich unterrichtet und nicht auf die Erteilung eines Auftrags im Einzelfall gerichtet ist.",
    "geprueft": false
   },
   {
@@ -347,7 +347,7 @@
    "erklaerung": "Eine gewerbliche Tätigkeit ist nach § 57 Abs. 4 Nr. 1 StBerG mit dem Beruf unvereinbar. Die zuständige Steuerberaterkammer kann jedoch Ausnahmen zulassen, soweit durch die Tätigkeit eine Verletzung von Berufspflichten nicht zu erwarten ist.",
    "norm": "StBerG § 57",
    "fundstelle": "§ 57 Abs. 4 Nr. 1 StBerG",
-   "beleg": "",
+   "beleg": "die zuständige Steuerberaterkammer kann von diesem Verbot Ausnahmen zulassen, soweit durch die Tätigkeit eine Verletzung von Berufspflichten nicht zu erwarten ist",
    "geprueft": false,
    "fall": true
   },
@@ -356,16 +356,16 @@
    "thema": "Vereinbare Tätigkeiten",
    "frage": "Welche Tätigkeit ist nach § 57 Abs. 3 StBerG mit dem Beruf des Steuerberaters ausdrücklich vereinbar?",
    "optionen": [
-    "Eine wirtschaftsberatende, gutachterliche oder treuhänderische Tätigkeit sowie eine Lehr- und Vortragstätigkeit",
+    "Eine wirtschaftsberatende, gutachtliche oder treuhänderische Tätigkeit sowie eine freie Vortrags- und Lehrtätigkeit",
     "Die Geschäftsführung einer Bauträger-GmbH",
     "Der gewerbliche Vertrieb von Versicherungen und Finanzprodukten",
     "Der Betrieb eines Einzelhandelsgeschäfts"
    ],
    "richtig": 0,
-   "erklaerung": "§ 57 Abs. 3 StBerG zählt die vereinbaren Tätigkeiten auf, unter anderem die wirtschaftsberatende, gutachterliche und treuhänderische Tätigkeit, die Lehr- und Vortragstätigkeit und die freie schriftstellerische Tätigkeit. Die übrigen Optionen sind gewerblich und damit grundsätzlich unvereinbar (§ 57 Abs. 4 Nr. 1 StBerG).",
+   "erklaerung": "§ 57 Abs. 3 StBerG zählt beispielhaft vereinbare Tätigkeiten auf, unter anderem die wirtschaftsberatende, gutachtliche oder treuhänderische Tätigkeit (Nr. 3) und die freie schriftstellerische, Vortrags- und Lehrtätigkeit (Nr. 5). Die übrigen Optionen sind gewerblich und damit grundsätzlich unvereinbar (§ 57 Abs. 4 Nr. 1 StBerG).",
    "norm": "StBerG § 57",
    "fundstelle": "§ 57 Abs. 3 StBerG",
-   "beleg": "",
+   "beleg": "eine wirtschaftsberatende, gutachtliche oder treuhänderische Tätigkeit",
    "geprueft": false
   },
   {
@@ -379,10 +379,10 @@
     "Eine Freiheitsstrafe beantragen"
    ],
    "richtig": 0,
-   "erklaerung": "Der Kammervorstand hat nach § 81 StBerG ein Rügerecht, wenn die Schuld gering ist und ein Antrag auf Einleitung eines berufsgerichtlichen Verfahrens nicht erforderlich erscheint. Berufsverbot und Ausschließung aus dem Beruf kann nur das Berufsgericht verhängen.",
+   "erklaerung": "Der Kammervorstand kann nach § 81 Abs. 1 StBerG rügen, wenn die Schuld gering ist und ein Antrag auf Einleitung eines berufsgerichtlichen Verfahrens nicht erforderlich erscheint. Vorher ist das Mitglied zu hören; gegen den Bescheid ist binnen eines Monats Einspruch möglich. Berufsverbot und Ausschließung verhängt nur das Berufsgericht (§ 90 StBerG).",
    "norm": "StBerG § 81",
-   "fundstelle": "§ 81 StBerG",
-   "beleg": "",
+   "fundstelle": "§ 81 Abs. 1 StBerG",
+   "beleg": "wenn die Schuld des Mitglieds gering ist und ein Antrag auf Einleitung eines berufsgerichtlichen Verfahrens nicht erforderlich erscheint",
    "geprueft": false,
    "fall": true
   },
@@ -397,10 +397,133 @@
     "Ausschließung aus dem Beruf"
    ],
    "richtig": 0,
-   "erklaerung": "§ 90 StBerG nennt als berufsgerichtliche Maßnahmen Warnung, Verweis, Geldbuße, Berufsverbot auf Zeit und Ausschließung aus dem Beruf. Das Finanzamt hat keine Befugnis, eine Bestellung zu entziehen.",
+   "erklaerung": "§ 90 Abs. 1 StBerG nennt als berufsgerichtliche Maßnahmen gegen Steuerberater Warnung, Verweis, Geldbuße bis zu 50.000 Euro, Berufsverbot von einem bis zu fünf Jahren und Ausschließung aus dem Beruf. Das Finanzamt kann keine Bestellung entziehen; Rücknahme und Widerruf sind Sache der Steuerberaterkammer (§ 46 Abs. 4 StBerG).",
    "norm": "StBerG § 90",
    "fundstelle": "§ 90 Abs. 1 StBerG",
-   "beleg": "",
+   "beleg": "Geldbuße bis zu fünfzigtausend Euro,",
+   "geprueft": false
+  },
+  {
+   "id": "handakten-frist",
+   "thema": "Handakten und Mandat",
+   "frage": "Wie lange muss ein Steuerberater seine Handakten aufbewahren?",
+   "optionen": [
+    "Zehn Jahre, beginnend mit Ablauf des Kalenderjahres, in dem der Auftrag beendet wurde",
+    "Sechs Jahre ab Beendigung des Auftrags",
+    "Fünf Jahre ab der letzten Steuerfestsetzung",
+    "Bis zur Rückgabe an den Mandanten, längstens drei Jahre"
+   ],
+   "richtig": 0,
+   "erklaerung": "§ 66 Abs. 1 StBerG verlangt die Aufbewahrung der Handakten für zehn Jahre. Die Frist beginnt mit Ablauf des Kalenderjahres, in dem der Auftrag beendet wurde. Die sechsjährige Frist ist ein typischer Verwechslungsfehler mit dem Anwaltsrecht.",
+   "norm": "StBerG § 66",
+   "fundstelle": "§ 66 Abs. 1 StBerG",
+   "beleg": "Er hat die Handakten für die Dauer von zehn Jahren aufzubewahren.",
+   "geprueft": false
+  },
+  {
+   "id": "handakten-zurueckbehaltung",
+   "thema": "Handakten und Mandat",
+   "fall": true,
+   "frage": "Ein Mandant kündigt und verlangt seine Unterlagen zurück, hat aber die letzte Rechnung nicht bezahlt. Darf die Steuerberaterin die Herausgabe verweigern?",
+   "optionen": [
+    "Ja, bis ihre Gebühren und Auslagen bezahlt sind – außer wenn das Vorenthalten unangemessen ist",
+    "Nein, Unterlagen sind immer sofort herauszugeben",
+    "Ja, und zwar unbegrenzt, auch wenn dem Mandanten dadurch erhebliche Nachteile drohen",
+    "Nur mit Zustimmung der Steuerberaterkammer"
+   ],
+   "richtig": 0,
+   "erklaerung": "Nach § 66 Abs. 3 StBerG kann der Steuerberater die Herausgabe der Dokumente verweigern, bis er hinsichtlich seiner Gebühren und Auslagen befriedigt ist. Das gilt nicht, soweit das Vorenthalten unangemessen ist, etwa bei einer geringen offenen Forderung und drohenden Fristversäumnissen.",
+   "norm": "StBerG § 66",
+   "fundstelle": "§ 66 Abs. 3 StBerG",
+   "beleg": "Dies gilt nicht, soweit der Vorenthalt unangemessen ist.",
+   "geprueft": false
+  },
+  {
+   "id": "haftung-begrenzung",
+   "thema": "Haftung und Versicherung",
+   "frage": "Wie weit kann ein Steuerberater seine Haftung für fahrlässig verursachte Schäden durch vorformulierte Vertragsbedingungen begrenzen?",
+   "optionen": [
+    "Auf den vierfachen Betrag der Mindestversicherungssumme, wenn insoweit Versicherungsschutz besteht",
+    "Auf die einfache Mindestversicherungssumme, ohne Rücksicht auf den Versicherungsschutz",
+    "Vollständig, auch für grobe Fahrlässigkeit",
+    "Gar nicht, eine Haftungsbegrenzung ist nur durch Gesetz möglich"
+   ],
+   "richtig": 0,
+   "erklaerung": "§ 67a Abs. 1 StBerG unterscheidet: Durch eine im Einzelfall in Textform getroffene Vereinbarung ist eine Begrenzung bis zur Höhe der Mindestversicherungssumme möglich (Nr. 1), durch vorformulierte Vertragsbedingungen auf den vierfachen Betrag der Mindestversicherungssumme, wenn insoweit Versicherungsschutz besteht (Nr. 2).",
+   "norm": "StBerG § 67a",
+   "fundstelle": "§ 67a Abs. 1 Nr. 2 StBerG",
+   "beleg": "durch vorformulierte Vertragsbedingungen auf den vierfachen Betrag der Mindestversicherungssumme, wenn insoweit Versicherungsschutz besteht.",
+   "geprueft": false
+  },
+  {
+   "id": "haftung-einzelfall",
+   "thema": "Haftung und Versicherung",
+   "frage": "In welcher Form muss eine individuelle Haftungsbegrenzung bis zur Mindestversicherungssumme vereinbart werden?",
+   "optionen": [
+    "Im Einzelfall in Textform",
+    "Notariell beurkundet",
+    "Mündlich reicht, eine Form ist nicht vorgeschrieben",
+    "Nur mit Genehmigung der Steuerberaterkammer"
+   ],
+   "richtig": 0,
+   "erklaerung": "Nach § 67a Abs. 1 Nr. 1 StBerG kann der Ersatzanspruch für fahrlässig verursachte Schäden durch eine im Einzelfall in Textform getroffene Vereinbarung bis zur Höhe der Mindestversicherungssumme beschränkt werden. Eine E-Mail genügt der Textform.",
+   "norm": "StBerG § 67a",
+   "fundstelle": "§ 67a Abs. 1 Nr. 1 StBerG",
+   "beleg": "durch im Einzelfall in Textform getroffene Vereinbarung bis zur Höhe der Mindestversicherungssumme;",
+   "geprueft": false
+  },
+  {
+   "id": "pflichten-interessenkollision",
+   "thema": "Berufspflichten",
+   "fall": true,
+   "frage": "Ein Ehepaar lässt sich von einem Steuerberater zur Vermögensaufteilung bei der Scheidung beraten; die Interessen der beiden widersprechen sich. Was gilt?",
+   "optionen": [
+    "Er muss ausdrücklich auf die widerstreitenden Interessen hinweisen und darf nur vermittelnd tätig werden.",
+    "Er darf beide uneingeschränkt beraten, weil sie gemeinsam veranlagt waren.",
+    "Er muss sich für einen der beiden entscheiden und dessen Interessen durchsetzen.",
+    "Er darf nur tätig werden, wenn die Kammer zustimmt."
+   ],
+   "richtig": 0,
+   "erklaerung": "Berät oder vertritt ein Steuerberater mehrere Auftraggeber in derselben Sache, muss er nach § 57 Abs. 1b StBerG bei Interessenkollisionen ausdrücklich auf die widerstreitenden Interessen hinweisen und darf nur vermittelnd tätig werden. Bei einer Kollision mit eigenen Interessen darf er gar nicht tätig werden (§ 57 Abs. 1a StBerG).",
+   "norm": "StBerG § 57",
+   "fundstelle": "§ 57 Abs. 1b StBerG",
+   "beleg": "ist er bei Interessenkollisionen verpflichtet, auf die widerstreitenden Interessen der Auftraggeber ausdrücklich hinzuweisen und darf nur vermittelnd tätig werden.",
+   "geprueft": false
+  },
+  {
+   "id": "taetigkeit-finanzverwaltung",
+   "thema": "Vereinbare Tätigkeiten",
+   "fall": true,
+   "frage": "Eine Steuerberaterin möchte zusätzlich in Teilzeit als Angestellte im Finanzamt arbeiten. Ist das zulässig?",
+   "optionen": [
+    "Nein, eine Tätigkeit als Angestellte der Finanzverwaltung ist stets unvereinbar.",
+    "Ja, Teilzeittätigkeiten sind immer vereinbar.",
+    "Ja, wenn die Kammer eine Ausnahme zulässt.",
+    "Ja, solange sie keine eigenen Mandanten im Bezirk dieses Finanzamts betreut."
+   ],
+   "richtig": 0,
+   "erklaerung": "§ 57 Abs. 4 Nr. 2 StBerG erklärt eine Tätigkeit als Arbeitnehmer grundsätzlich für unvereinbar, mit Ausnahmen etwa nach §§ 58 und 59 StBerG. Eine Tätigkeit als Angestellter der Finanzverwaltung ist jedoch stets unvereinbar; eine Ausnahme durch die Kammer gibt es hier – anders als bei gewerblicher Tätigkeit – nicht.",
+   "norm": "StBerG § 57",
+   "fundstelle": "§ 57 Abs. 4 Nr. 2 StBerG",
+   "beleg": "Eine Tätigkeit als Angestellter der Finanzverwaltung ist stets mit dem Beruf des Steuerberaters oder Steuerbevollmächtigten unvereinbar.",
+   "geprueft": false
+  },
+  {
+   "id": "befugnis-unentgeltlich",
+   "thema": "Befugnis zur Hilfeleistung",
+   "fall": true,
+   "frage": "Ein Sportverein will seinen Mitgliedern kostenlos bei der Einkommensteuererklärung helfen. Was ist zu beachten?",
+   "optionen": [
+    "Unentgeltliche Hilfe ist erlaubt, muss aber durch eine qualifizierte Person oder unter deren Anleitung erbracht werden.",
+    "Sie ist verboten, weil nur Befugte nach § 3 StBerG helfen dürfen.",
+    "Sie ist ohne jede Voraussetzung erlaubt, weil kein Geld fließt.",
+    "Sie ist nur für Angehörige der Vorstandsmitglieder erlaubt."
+   ],
+   "richtig": 0,
+   "erklaerung": "Unentgeltliche geschäftsmäßige Hilfe ist nach § 6 Abs. 1 Nr. 2 StBerG vom Verbot ausgenommen. Wer sie nicht nur Angehörigen leistet, muss nach § 6 Abs. 2 StBerG sicherstellen, dass sie durch oder unter Anleitung einer qualifizierten Person erbracht wird, etwa eines Steuerberaters oder einer Person mit Befähigung zum Richteramt.",
+   "norm": "StBerG § 6",
+   "fundstelle": "§ 6 Abs. 1 Nr. 2, Abs. 2 StBerG",
+   "beleg": "die geschäftsmäßige Hilfeleistung in Steuersachen, die nicht im Zusammenhang mit einer entgeltlichen Tätigkeit steht (unentgeltliche geschäftsmäßige Hilfeleistung in Steuersachen).",
    "geprueft": false
   }
  ]

@@ -14,8 +14,8 @@ Erster Prototyp aus dem Konzept „KI-Prüfungstrainer für StB- und WP-Examen�
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | die App, eine Datei ohne Build-Schritt |
-| `fragen.json` | Fragenbestand (23 Fragen, 9 Themen) |
-| `normen.json` | Gesetzestexte je Paragraf, erzeugt von `tools/import_gesetze.py` (noch nicht enthalten) |
+| `fragen.json` | Fragenbestand (30 Fragen, 10 Themen) |
+| `normen.json` | Wortlaut der 19 zitierten StBerG-Paragrafen, erzeugt von `tools/import_gesetze.py` (Stand: zuletzt geändert durch Art. 1 G v. 29.6.2026) |
 | `tools/import_gesetze.py` | lädt StBerG, AO und DVStB als XML von gesetze-im-internet.de und zerlegt sie in Paragrafen |
 | `tools/fragen_generieren.py` | lässt Claude neue Fragen aus dem importierten Wortlaut entwerfen; Entwürfe ohne wörtlichen Beleg werden verworfen |
 
@@ -47,7 +47,9 @@ Claude bekommt nur den Wortlaut der gewählten Paragrafen und muss jede Antwort 
 
 ## Status und offene Punkte
 
-- **Fachliche Prüfung offen:** Die 23 Fragen sind ohne Zugriff auf den aktuellen Gesetzestext geschrieben, weil gesetze-im-internet.de beim Erstellen nicht erreichbar war. Sie stehen deshalb auf `"geprueft": false` und tragen in der App den Hinweis „Entwurf, ungeprüft“. Vor dem Einsatz: Normen importieren, jede Frage gegen den Wortlaut prüfen, das Feld `beleg` mit dem wörtlichen Zitat füllen und `geprueft` auf `true` setzen.
-- Bewusst ausgelassen, bis der Wortlaut vorliegt: Fragen mit Zahlen (Aufbewahrungsfrist der Handakten, Mindestversicherungssumme, Haftungsbegrenzung, Höhe der Geldbuße, Voraussetzungen nach § 6 Nr. 4 StBerG im Detail).
-- Noch nicht enthalten: BOStB, WPO und Berufssatzung WP/vBP, Freitext-Antworten mit KI-Bewertung, Login.
+- **Am Wortlaut belegt:** 29 von 30 Fragen tragen ein wörtliches Zitat aus dem aktuellen StBerG (`beleg`); ein Skript hat geprüft, dass jedes Zitat im zitierten Paragrafen steht. Beim Abgleich wurden Fehler der ersten Entwürfe korrigiert (u. a. Erlöschen der Bestellung in § 45, Lohnsteuerhilfevereine in § 4, Buchführungsausnahme in § 6 Abs. 1 Nr. 1, verkürzte Prüfung mit zwei Aufsichtsarbeiten).
+- **Noch ohne Beleg:** die Frage zu § 102 AO, weil der AO-Download beim Erstellen abbrach. In der App steht dort „Noch ohne Beleg“. Nachholen mit `python3 tools/import_gesetze.py --nur-zitiert`.
+- **Fachliche Freigabe offen:** Alle Fragen stehen auf `"geprueft": false`, bis eine Fachautorin sie freigibt.
+- Noch nicht enthalten: DVStB (Mindestversicherungssumme), BOStB, WPO und Berufssatzung WP/vBP, Freitext-Antworten mit KI-Bewertung, Login.
+- Der Fragen-Generator ist noch nicht gegen die API gelaufen.
 - Lernhilfe, keine Rechtsberatung.
